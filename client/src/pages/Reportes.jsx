@@ -1,12 +1,11 @@
-
 import { useState } from 'react'
-import reportes from '../data/reportes.js'
 import TarjetaReporte from '../components/TarjetaReporte.jsx'
 import FiltrosReportes from '../components/FiltrosReportes.jsx'
 import DetalleReporte from '../components/DetalleReporte.jsx'
 import { normalizarTexto } from '../utils/reportes.js'
 
-function Reportes() {
+function Reportes({ reportes }) {
+
     const [busqueda, setBusqueda] = useState('')
     const [tipo, setTipo] = useState('todos')
     const [categoria, setCategoria] = useState('todas')
@@ -18,7 +17,7 @@ function Reportes() {
         (reporte) => reporte.archived_at === null
     )
 
-    // Obtenemos las categorías sin repetirlas
+    // Obtenemos las categorias sin repetirlas
     const categorias = [
         ...new Set(
             reportesVisibles.map((reporte) => reporte.category)
@@ -54,6 +53,7 @@ function Reportes() {
     if (seleccionado) {
         return (
             <DetalleReporte
+                key={seleccionado.id}
                 reporte={seleccionado}
                 regresar={() => setSeleccionado(null)}
             />
