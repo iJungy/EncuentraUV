@@ -1,7 +1,9 @@
+
 import { useState } from 'react'
 import Encabezado from './components/Encabezado.jsx'
 import PiePagina from './components/PiePagina.jsx'
 import Inicio from './pages/Inicio.jsx'
+import Reportes from './pages/Reportes.jsx'
 import './App.css'
 
 function App() {
@@ -9,18 +11,20 @@ function App() {
 
     return (
         <div className="app">
+
             <Encabezado
                 vista={vista}
                 cambiarVista={setVista}
             />
 
             <div className="contenido">
+
                 {vista === 'inicio' && (
                     <Inicio cambiarVista={setVista} />
                 )}
 
                 {vista === 'reportes' && (
-                    <h2>Objetos perdidos y encontrados</h2>
+                    <Reportes />
                 )}
 
                 {vista === 'misReportes' && (
@@ -34,9 +38,11 @@ function App() {
                 {vista === 'login' && (
                     <h2>Iniciar sesión</h2>
                 )}
+
             </div>
 
             <PiePagina />
+
         </div>
     )
 }
