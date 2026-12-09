@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FormularioReclamacion from './FormularioReclamacion.jsx'
 import {
     mostrarTipo,
     mostrarEstado,
@@ -9,6 +10,8 @@ import {
 function DetalleReporte({ reporte, regresar }) {
 
     const [imagenActual, setImagenActual] = useState(0)
+    const [mostrarFormulario, setMostrarFormulario] = useState(false)
+    const [solicitudEnviada, setSolicitudEnviada] = useState(false)
 
     const imagenes = reporte.images || []
 
@@ -16,7 +19,8 @@ function DetalleReporte({ reporte, regresar }) {
     const puedeReclamar =
         reporte.kind === 'found' &&
         reporte.case_status === 'open' &&
-        reporte.custody_status !== 'owner'
+        reporte.custody_status !== 'owner' &&
+        reporte.archived_at === null
 
     // Mostramos la fotografia anterior
     function imagenAnterior() {
@@ -32,9 +36,25 @@ function DetalleReporte({ reporte, regresar }) {
         )
     }
 
-    // Funcion temporal para probar el boton
+    // Abrimos el formulario de reclamacion
     function solicitarReclamacion() {
-        alert('El formulario de reclamación estará disponible próximamente.')
+        setMostrarFormulario(true)
+    }
+
+    // Cerramos el formulario sin enviar la solicitud
+    function cancelarReclamacion() {
+        setMostrarFormulario(false)
+    }
+
+    // Simulamos el envio de la reclamacion
+    function enviarReclamacion(nuevaReclamacion) {
+
+        if (nuevaReclamacion.report_id !== reporte.id) {
+            return
+        }
+
+        setMostrarFormulario(false)
+        setSolicitudEnviada(true)
     }
 
     return (
@@ -164,26 +184,54 @@ function DetalleReporte({ reporte, regresar }) {
                 )
             }
 
-            {/* Acciones disponibles */}
-            <div className="acciones-detalle">
-
-                {puedeReclamar && (
-                    <button
-                        className="boton-reclamacion"
-                        onClick={solicitarReclamacion}
-                    >
-                        Solicitar reclamación
-                    </button>
-                )}
-
-                <button
-                    className="boton-cerrar-detalle"
-                    onClick={regresar}
+            {/* Confirmacion temporal de la solicitud */}
+            {solicitudEnviada && (
+                <div
+                    className="confirmacion-reclamacion"
+                    role="status"
                 >
-                    Cerrar
-                </button>
 
-            </div>
+                    <h3>Solicitud completada</h3>
+
+                    <p>
+                        Tu solicitud se ha procesado correctamente
+                        en el modo de prueba.
+                    </p>
+
+                </div>
+            )}
+
+            {/* Acciones disponibles */}
+            {!mostrarFormulario && (
+                <div className="acciones-detalle">
+
+                    {puedeReclamar && !solicitudEnviada && (
+                        <button
+                            className="boton-reclamacion"
+                            onClick={solicitarReclamacion}
+                        >
+                            Solicitar reclamación
+                        </button>
+                    )}
+
+                    <button
+                        className="boton-cerrar-detalle"
+                        onClick={regresar}
+                    >
+                        Cerrar
+                    </button>
+
+                </div>
+            )}
+
+            {/* Formulario de reclamacion */}
+            {mostrarFormulario && puedeReclamar && (
+                <FormularioReclamacion
+                    reporte={reporte}
+                    enviar={enviarReclamacion}
+                    cancelar={cancelarReclamacion}
+                />
+            )}
 
         </main>
     )

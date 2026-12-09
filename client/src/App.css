@@ -771,3 +771,451 @@
         padding: 15px;
     }
 }
+
+/* Formulario de reclamacion */
+
+.seccion-reclamacion {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid var(--bordes);
+}
+
+.encabezado-reclamacion {
+    margin-bottom: 25px;
+}
+
+.encabezado-reclamacion h2 {
+    color: var(--azul-oscuro);
+    margin-bottom: 10px;
+}
+
+.encabezado-reclamacion p {
+    color: #64748B;
+    line-height: 1.6;
+}
+
+/* Resumen del objeto reclamado */
+
+.resumen-reclamacion {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px;
+    background-color: var(--fondo);
+    border: 1px solid var(--bordes);
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.resumen-reclamacion img {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    background-color: var(--blanco);
+    border-radius: 10px;
+}
+
+.resumen-reclamacion h3 {
+    color: var(--azul-oscuro);
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.resumen-reclamacion p {
+    color: var(--texto);
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.resumen-reclamacion .estado-caso {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.sin-foto-reclamacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
+    background-color: #E7EDF2;
+    color: var(--azul-principal);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Evidencia privada */
+
+.contador-evidencia {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #64748B;
+}
+
+.formulario-reclamacion .aviso-reporte strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.formulario-reclamacion .aviso-reporte p {
+    margin: 0;
+}
+
+.aviso-revision {
+    background-color: var(--fondo);
+    color: var(--texto);
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Adaptacion para celulares */
+
+@media (max-width: 600px) {
+
+    .resumen-reclamacion {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .resumen-reclamacion img,
+    .sin-foto-reclamacion {
+        width: 85px;
+        height: 85px;
+    }
+
+    .resumen-reclamacion h3 {
+        font-size: 1rem;
+    }
+
+}
+
+/* Confirmacion de reclamacion */
+
+.confirmacion-reclamacion {
+    background-color: #DCFCE7;
+    border: 1px solid #BBF7D0;
+    color: var(--verde-oscuro);
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 25px;
+}
+
+.confirmacion-reclamacion h3 {
+    color: var(--verde-oscuro);
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.confirmacion-reclamacion p {
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Paginas de autenticacion */
+
+.pagina-autenticacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 45px 20px;
+}
+
+.tarjeta-autenticacion {
+    width: 100%;
+    max-width: 500px;
+    padding: 35px;
+    background-color: var(--blanco);
+    border: 1px solid var(--bordes);
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(20, 45, 78, 0.06);
+}
+
+/* Identidad visual */
+
+.marca-autenticacion {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.simbolo-autenticacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    border-radius: 18px;
+    background-color: #EAF1F9;
+    color: var(--azul-principal);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.marca-autenticacion h1 {
+    color: var(--azul-principal);
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+.marca-autenticacion h1 span {
+    color: var(--verde-principal);
+}
+
+.marca-autenticacion p {
+    color: #64748B;
+    font-size: 0.85rem;
+}
+
+/* Encabezado del formulario */
+
+.encabezado-autenticacion {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.encabezado-autenticacion h2 {
+    color: var(--azul-oscuro);
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+.encabezado-autenticacion p {
+    color: #64748B;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Campo de contraseña */
+
+.campo-contrasena {
+    position: relative;
+}
+
+.campo-contrasena input {
+    padding-right: 85px;
+}
+
+.boton-mostrar-contrasena {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background-color: transparent;
+    color: var(--azul-principal);
+    border: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Boton de inicio de sesion */
+
+.boton-iniciar-sesion {
+    width: 100%;
+    padding: 15px;
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.boton-iniciar-sesion:hover {
+    background-color: var(--azul-oscuro);
+}
+
+/* Enlaces de autenticacion */
+
+.opcion-registro {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 22px;
+    font-size: 0.9rem;
+}
+
+.opcion-registro p {
+    color: #64748B;
+}
+
+.enlace-autenticacion {
+    background-color: transparent;
+    border: none;
+    color: var(--azul-principal);
+    font-weight: 600;
+}
+
+.enlace-autenticacion:hover {
+    text-decoration: underline;
+}
+
+.boton-volver-inicio {
+    display: block;
+    margin: 25px auto 0;
+    background-color: transparent;
+    color: #64748B;
+    border: none;
+    font-size: 0.9rem;
+}
+
+.boton-volver-inicio:hover {
+    color: var(--azul-principal);
+}
+
+/* Avisos de seguridad */
+
+.tarjeta-autenticacion .aviso-reporte {
+    font-size: 0.85rem;
+}
+
+.tarjeta-autenticacion .aviso-reporte strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.tarjeta-autenticacion .aviso-reporte p {
+    margin: 0;
+}
+
+/* Adaptacion para celulares */
+
+@media (max-width: 600px) {
+
+    .pagina-autenticacion {
+        padding: 25px 15px;
+    }
+
+    .tarjeta-autenticacion {
+        padding: 25px 20px;
+    }
+
+    .marca-autenticacion h1 {
+        font-size: 1.8rem;
+    }
+
+    .encabezado-autenticacion h2 {
+        font-size: 1.3rem;
+    }
+
+}
+
+/* Formulario de registro */
+
+.ayuda-campo {
+    color: #64748B;
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Boton para crear una cuenta */
+
+.boton-crear-cuenta {
+    width: 100%;
+    padding: 15px;
+    background-color: var(--verde-oscuro);
+    color: var(--blanco);
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.boton-crear-cuenta:hover {
+    background-color: #126332;
+}
+
+/* Informacion del usuario con sesion activa */
+
+.usuario-navegacion {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-left: 20px;
+    margin-left: 10px;
+    border-left: 1px solid var(--bordes);
+}
+
+.informacion-usuario {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.informacion-usuario strong {
+    color: var(--azul-oscuro);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.informacion-usuario span {
+    color: var(--verde-oscuro);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Boton para cerrar sesion */
+
+.navegacion .boton-cerrar-sesion {
+    background-color: transparent;
+    color: var(--azul-principal);
+    border: 1px solid var(--azul-principal);
+    border-radius: 8px;
+    padding: 10px 15px;
+    white-space: nowrap;
+}
+
+.navegacion .boton-cerrar-sesion:hover {
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+}
+
+/* Adaptacion para pantallas pequeñas */
+
+@media (max-width: 900px) {
+
+    .navegacion {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .usuario-navegacion {
+        justify-content: center;
+        flex-wrap: wrap;
+        border-left: none;
+        padding-left: 0;
+        margin-left: 0;
+    }
+
+}
+
+/* Boton del panel del moderador */
+
+.navegacion .boton-moderador {
+    background-color: var(--verde-oscuro);
+    color: var(--blanco);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+}
+
+.navegacion .boton-moderador:hover {
+    background-color: #126332;
+    color: var(--blanco);
+}
+
+.navegacion .boton-moderador.activo {
+    background-color: #126332;
+    color: var(--blanco);
+}
