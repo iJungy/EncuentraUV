@@ -1,29 +1,131 @@
-
+/* Estructura general */
 .app {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+}
+
+.contenido {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+/* Encabezado */
+.encabezado {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 24px;
-    text-align: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px 5%;
+    background-color: var(--blanco);
+    border-bottom: 1px solid var(--bordes);
 }
 
-.app h1 {
-    font-size: 48px;
+.marca {
+    font-size: 26px;
+    font-weight: bold;
     color: var(--azul-principal);
+    background: none;
+    border: none;
 }
 
-.app h1 span {
+.marca span {
     color: var(--verde-principal);
 }
 
-.app h2 {
-    font-size: 22px;
-    margin-top: 12px;
+/* Navegacion */
+.navegacion {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
 }
 
-.app p {
-    margin-top: 10px;
+.navegacion button {
+    background: none;
+    border: none;
     color: var(--texto);
+    padding: 10px;
+}
+
+.navegacion button:hover,
+.navegacion button.activo {
+    color: var(--azul-principal);
+}
+
+.navegacion .boton-sesion {
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+    padding: 12px 20px;
+    border-radius: 8px;
+}
+
+.navegacion .boton-sesion:hover {
+    background-color: var(--azul-oscuro);
+    color: var(--blanco);
+}
+
+/* Pantalla de inicio */
+.bienvenida {
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+    border-radius: 20px;
+    padding: 48px;
+}
+
+.etiqueta {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #D8F5E3;
+}
+
+.bienvenida h1 {
+    font-size: 42px;
+    color: var(--blanco);
+    margin: 16px 0;
+}
+
+.bienvenida p {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 24px;
+}
+
+.boton-principal,
+.boton-secundario {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.boton-principal {
+    background-color: var(--verde-oscuro);
+    color: var(--blanco);
+}
+
+.boton-secundario {
+    background-color: var(--blanco);
+    color: var(--azul-principal);
+}
+
+/* Pie de pagina */
+.pie-pagina {
+    background-color: var(--azul-oscuro);
+    color: var(--blanco);
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+    line-height: 1.8;
 }

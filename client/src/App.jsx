@@ -1,16 +1,44 @@
-
+import { useState } from 'react'
+import Encabezado from './components/Encabezado.jsx'
+import PiePagina from './components/PiePagina.jsx'
+import Inicio from './pages/Inicio.jsx'
 import './App.css'
 
 function App() {
-  return (
-    <div className="app">
-      <h1>Encuentra<span>UV</span></h1>
+    const [vista, setVista] = useState('inicio')
 
-      <h2>Objetos perdidos y encontrados</h2>
+    return (
+        <div className="app">
+            <Encabezado
+                vista={vista}
+                cambiarVista={setVista}
+            />
 
-      <p>Lo que pierdes, más cerca de encontrarlo.</p>
-    </div>
-  )
+            <div className="contenido">
+                {vista === 'inicio' && (
+                    <Inicio cambiarVista={setVista} />
+                )}
+
+                {vista === 'reportes' && (
+                    <h2>Objetos perdidos y encontrados</h2>
+                )}
+
+                {vista === 'misReportes' && (
+                    <h2>Mis reportes</h2>
+                )}
+
+                {vista === 'publicar' && (
+                    <h2>Publicar reporte</h2>
+                )}
+
+                {vista === 'login' && (
+                    <h2>Iniciar sesión</h2>
+                )}
+            </div>
+
+            <PiePagina />
+        </div>
+    )
 }
 
 export default App
