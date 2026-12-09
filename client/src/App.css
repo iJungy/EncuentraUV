@@ -348,3 +348,201 @@
     color: var(--azul-principal);
     font-weight: 600;
 }
+
+/* Galeria de fotografias del reporte */
+.galeria-reporte {
+    margin: 25px 0;
+    background-color: #E8EDF3;
+    border: 1px solid var(--bordes);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Fotografia principal */
+.foto-detalle {
+    width: 100%;
+    height: 350px;
+    object-fit: contain;
+    display: block;
+    padding: 20px;
+}
+
+/* Controles de la galeria */
+.controles-galeria {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    background-color: var(--blanco);
+}
+
+.controles-galeria button {
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+    border: none;
+    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    transition: background-color 0.2s;
+}
+
+.controles-galeria button:hover {
+    background-color: var(--azul-oscuro);
+}
+
+.controles-galeria button:focus-visible {
+    outline: 3px solid var(--verde-principal);
+    outline-offset: 3px;
+}
+
+.controles-galeria span {
+    color: var(--texto);
+    font-weight: 500;
+}
+
+/* Reportes sin fotografias */
+.sin-fotografias {
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    color: var(--texto);
+}
+
+/* Adaptacion a dispositivos moviles */
+@media (max-width: 600px) {
+    .foto-detalle {
+        height: 250px;
+        padding: 10px;
+    }
+}
+
+/* Informacion del detalle del reporte */
+
+.datos-detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 30px;
+    margin-bottom: 25px;
+}
+
+.campo-detalle {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.campo-detalle span {
+    color: #64748B;
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+.campo-detalle strong {
+    color: var(--azul-oscuro);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.ubicacion-detalle {
+    grid-column: 1 / -1;
+}
+
+/* Estado y custodia */
+
+.estado-custodia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    border-top: 1px solid var(--bordes);
+    padding-top: 25px;
+    margin-bottom: 25px;
+}
+
+.estado-caso.open {
+    color: var(--verde-oscuro);
+}
+
+.estado-caso.closed {
+    color: #64748B;
+}
+
+.campo-detalle .custodia-detalle {
+    color: var(--azul-principal);
+}
+
+/* Avisos del reporte */
+
+.aviso-reporte {
+    background-color: #EAF1F9;
+    color: var(--azul-principal);
+    padding: 18px;
+    border-radius: 10px;
+    margin: 20px 0;
+    line-height: 1.6;
+}
+
+/* Botones del detalle */
+
+.acciones-detalle {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.boton-reclamacion {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.boton-reclamacion:hover {
+    background-color: var(--azul-oscuro);
+}
+
+.boton-cerrar-detalle {
+    width: 100%;
+    padding: 14px;
+    background-color: var(--blanco);
+    color: var(--azul-principal);
+    border: 1px solid var(--azul-principal);
+    border-radius: 10px;
+    transition: background-color 0.2s;
+}
+
+.boton-cerrar-detalle:hover {
+    background-color: #EAF1F9;
+}
+
+.acciones-detalle button:focus-visible {
+    outline: 3px solid var(--azul-principal);
+    outline-offset: 3px;
+}
+
+/* Adaptacion para celulares */
+
+@media (max-width: 600px) {
+
+    .datos-detalle,
+    .estado-custodia {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .campo-detalle strong {
+        font-size: 1rem;
+    }
+
+}
