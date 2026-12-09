@@ -1,4 +1,3 @@
-
 import {
     mostrarTipo,
     mostrarEstado,
@@ -11,7 +10,17 @@ function TarjetaReporte({ reporte, verDetalle }) {
         <article className="tarjeta-reporte">
 
             <div className="imagen-reporte">
-                <span>{reporte.category}</span>
+
+                {/* Mostramos la fotografia si el reporte tiene una */}
+                {reporte.images?.length > 0 ? (
+                    <img
+                        src={reporte.images[0].image_path}
+                        alt={reporte.description}
+                    />
+                ) : (
+                    <span>{reporte.category}</span>
+                )}
+
             </div>
 
             <div className="informacion-reporte">

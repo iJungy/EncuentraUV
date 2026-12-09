@@ -323,3 +323,28 @@
     border-radius: 8px;
     line-height: 1.6;
 }
+
+/* Contenedor de las fotografias */
+.imagen-reporte {
+    width: 100%;
+    height: 220px;
+    background-color: #E8EDF3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Fotografia del objeto */
+.imagen-reporte img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Texto para los reportes sin fotografia */
+.imagen-reporte span {
+    color: var(--azul-principal);
+    font-weight: 600;
+}
