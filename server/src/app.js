@@ -4,6 +4,7 @@ import cors from 'cors'
 import authRoutes from './routes/auth_routes.js'
 import { getJwtSecret } from './middleware/auth.js'
 import reportsRoutes from './routes/reports.js'
+import claimsRoutes from './routes/claim_routes.js'
 
 getJwtSecret()
 
@@ -30,6 +31,7 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.use('/api/reports', reportsRoutes)
+app.use('/api', claimsRoutes)
 app.use('/api/auth', authRoutes)
 
 app.use((_req, res) => {
