@@ -18,6 +18,12 @@ const reportColumns = `
   custody_status,
   archived_at,
   created_at
+  EXISTS (
+    SELECT 1
+    FROM claims c
+    WHERE c.report_id = reports.id
+      AND c.status = 'approved'
+  ) AS has_approved_claim
 `
 
 function sendError(res, status, code, message) {
@@ -37,7 +43,7 @@ function reportForClient(row) {
     caseStatus: row.case_status,
     custodyStatus: row.custody_status,
     createdAt: row.created_at,
-    canClaim: row.kind === 'found' && row.case_status === 'open' && row.custody_status !== 'owner',
+    canClaim: row.kind === 'found' && row.case_status === 'open' && row.custody_status !== 'owner' && !row.has_approved_claim,
   }
 }
 
