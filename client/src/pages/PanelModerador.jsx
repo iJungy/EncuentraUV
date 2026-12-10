@@ -5,7 +5,8 @@ function PanelModerador({
     reportes = [],
     reclamaciones = [],
     usuarios = [],
-    usuario
+    usuario,
+    revisarReclamacion
 }) {
 
     const [pestana, setPestana] = useState('reclamaciones')
@@ -214,6 +215,7 @@ function PanelModerador({
                                         reclamacion={reclamacion}
                                         reporte={reporte}
                                         solicitante={solicitante}
+                                        revisarReclamacion={revisarReclamacion}
                                     />
                                 )
                             })}

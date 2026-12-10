@@ -314,6 +314,89 @@ function App() {
         return { ok: true }
     }
 
+    // Revisamos una reclamacion como moderador
+    function revisarReclamacion(id, estado, observaciones) {
+
+        if (usuario?.role !== 'moderator') {
+            return { ok: false, mensaje: 'No tienes permiso para revisar solicitudes.' }
+        }
+
+        if (estado !== 'approved' && estado !== 'rejected') {
+            return { ok: false, mensaje: 'La decisión no es válida.' }
+        }
+
+        const reclamacion = listaReclamaciones.find(
+            elemento => elemento.id === id
+        )
+
+        if (!reclamacion) {
+            return { ok: false, mensaje: 'No encontramos esta reclamación.' }
+        }
+
+        if (reclamacion.status !== 'pending') {
+            return { ok: false, mensaje: 'Esta solicitud ya fue revisada.' }
+        }
+
+        const reporte = listaReportes.find(
+            elemento => elemento.id === reclamacion.report_id
+        )
+
+        if (!reporte) {
+            return { ok: false, mensaje: 'No encontramos el reporte relacionado.' }
+        }
+
+        const nota = typeof observaciones === 'string'
+            ? observaciones.trim()
+            : ''
+
+        if (!nota) {
+            return { ok: false, mensaje: 'Escribe el motivo de tu decisión.' }
+        }
+
+        if (nota.length > 1000) {
+            return { ok: false, mensaje: 'Las observaciones son demasiado largas.' }
+        }
+
+        // Verificamos que el objeto siga disponible antes de aprobar
+        if (estado === 'approved') {
+            if (
+                reporte.kind !== 'found' ||
+                reporte.case_status !== 'open' ||
+                reporte.archived_at !== null ||
+                reporte.custody_status === 'owner'
+            ) {
+                return { ok: false, mensaje: 'Este objeto ya no está disponible.' }
+            }
+
+            const existeAprobada = listaReclamaciones.some(
+                elemento =>
+                    elemento.report_id === reclamacion.report_id &&
+                    elemento.status === 'approved'
+            )
+
+            if (existeAprobada) {
+                return { ok: false, mensaje: 'Este objeto ya tiene una solicitud aprobada.' }
+            }
+        }
+
+        // Guardamos la decision sin cerrar el reporte
+        setListaReclamaciones(actuales =>
+            actuales.map(elemento =>
+                elemento.id === id
+                    ? {
+                        ...elemento,
+                        status: estado,
+                        reviewer_id: usuario.id,
+                        decision_note: nota,
+                        decided_at: new Date().toISOString()
+                    }
+                    : elemento
+            )
+        )
+
+        return { ok: true }
+    }
+
     return (
         <div className="app">
 
@@ -385,6 +468,7 @@ function App() {
                         reclamaciones={listaReclamaciones}
                         usuarios={listaUsuarios}
                         usuario={usuario}
+                        revisarReclamacion={revisarReclamacion}
                     />
                 )}
 

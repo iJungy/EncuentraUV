@@ -1821,3 +1821,137 @@
 .datos-solicitante p:last-child {
     margin-bottom: 0;
 }
+
+/* Revision de reclamaciones */
+
+.revision-solicitud {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid var(--bordes);
+}
+
+.revision-solicitud h4 {
+    color: var(--azul-oscuro);
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+}
+
+.revision-solicitud textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid var(--bordes);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--texto);
+    resize: vertical;
+}
+
+.revision-solicitud textarea:focus {
+    outline: none;
+    border-color: var(--azul-principal);
+}
+
+.aviso-observaciones {
+    color: #64748B;
+    font-size: 0.85rem;
+    margin: 12px 0 20px;
+}
+
+/* Botones de revision */
+
+.acciones-revision {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.acciones-revision button {
+    flex: 1;
+    padding: 13px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.boton-aprobar {
+    background-color: var(--verde-oscuro);
+    color: var(--blanco);
+    border: 1px solid var(--verde-oscuro);
+}
+
+.boton-aprobar:hover {
+    background-color: #126332;
+}
+
+.boton-rechazar {
+    background-color: var(--error);
+    color: var(--blanco);
+    border: 1px solid var(--error);
+}
+
+.boton-rechazar:hover {
+    background-color: #B91C1C;
+}
+
+.boton-cancelar-decision {
+    background-color: var(--blanco);
+    color: var(--azul-principal);
+    border: 1px solid var(--azul-principal);
+}
+
+.boton-cancelar-decision:hover {
+    background-color: #E8F0FA;
+}
+
+/* Confirmacion de la decision */
+
+.confirmacion-decision {
+    background-color: #FFFBEA;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.confirmacion-decision h4 {
+    color: #92400E;
+    margin-bottom: 12px;
+}
+
+.confirmacion-decision p {
+    color: #92400E;
+    margin-bottom: 10px;
+}
+
+/* Observaciones de solicitudes revisadas */
+
+.observaciones-reclamacion {
+    background-color: #E8F0FA;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.observaciones-reclamacion h4 {
+    color: var(--azul-oscuro);
+    margin-bottom: 10px;
+}
+
+/* Adaptacion para pantallas pequenas */
+
+@media (max-width: 600px) {
+
+    .acciones-revision {
+        flex-direction: column;
+    }
+
+    .acciones-revision button {
+        width: 100%;
+    }
+
+}
