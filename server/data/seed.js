@@ -45,7 +45,7 @@ const seedUsers = db.transaction(() => {
   return { moderatorId: moderator.id, studentId: student.id }
 })
 
-const { studentId } = seedUsers()
+const { moderatorId } = seedUsers()
 
 const sampleDescription = 'Llavero negro de demostración'
 
@@ -66,7 +66,21 @@ if (!existingReport) {
       custody_status
     )
     VALUES (?, 'found', 'Accesorios', ?, '2026-12-01', 'Edificio de prueba', 'open', 'finder')
-  `).run(studentId, sampleDescription)
+  `).run(moderatorId, sampleDescription)
+} else {
+  const hasWorkflow = db.prepare(`
+    SELECT
+      EXISTS (SELECT 1 FROM claims WHERE report_id = ?) OR
+      EXISTS (SELECT 1 FROM custody_events WHERE report_id = ?) AS present
+  `).get(existingReport.id, existingReport.id)
+
+  if (!hasWorkflow.present) {
+    db.prepare(`
+      UPDATE reports
+      SET created_by = ?
+      WHERE id = ?
+    `).run(moderatorId, existingReport.id)
+  }
 }
 
 console.log('Datos de demostración preparados.')
