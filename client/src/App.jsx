@@ -397,6 +397,102 @@ function App() {
         return { ok: true }
     }
 
+    // Archivamos o restauramos un reporte
+    function cambiarArchivoReporte(id, archivar) {
+
+        // Verificamos los permisos del usuario
+        if (usuario?.role !== 'moderator') {
+            return {
+                ok: false,
+                mensaje: 'No tienes permiso para realizar esta acción.'
+            }
+        }
+
+        // Validamos la accion
+        if (typeof archivar !== 'boolean') {
+            return {
+                ok: false,
+                mensaje: 'La acción no es válida.'
+            }
+        }
+
+        // Buscamos el reporte
+        const reporte = listaReportes.find(
+            elemento => elemento.id === id
+        )
+
+        if (!reporte) {
+            return {
+                ok: false,
+                mensaje: 'No encontramos el reporte.'
+            }
+        }
+
+        // Verificamos que el reporte no este archivado
+        if (archivar && reporte.archived_at !== null) {
+            return {
+                ok: false,
+                mensaje: 'Este reporte ya está archivado.'
+            }
+        }
+
+        // Verificamos que el reporte pueda restaurarse
+        if (!archivar && reporte.archived_at === null) {
+            return {
+                ok: false,
+                mensaje: 'Este reporte no está archivado.'
+            }
+        }
+
+        // Evitamos archivar reportes con solicitudes pendientes
+        if (archivar) {
+
+            const tienePendientes = listaReclamaciones.some(
+                reclamacion =>
+                    reclamacion.report_id === id &&
+                    reclamacion.status === 'pending'
+            )
+
+            if (tienePendientes) {
+                return {
+                    ok: false,
+                    mensaje: 'El reporte tiene reclamaciones pendientes.'
+                }
+            }
+
+            // Verificamos si existe una entrega pendiente
+            const tieneEntregaPendiente = listaReclamaciones.some(
+                reclamacion =>
+                    reclamacion.report_id === id &&
+                    reclamacion.status === 'approved' &&
+                    reporte.custody_status !== 'owner'
+            )
+
+            if (tieneEntregaPendiente) {
+                return {
+                    ok: false,
+                    mensaje: 'La entrega del objeto todavía está pendiente.'
+                }
+            }
+        }
+
+        // Actualizamos el estado de archivo del reporte
+        setListaReportes(actuales =>
+            actuales.map(elemento =>
+                elemento.id === id
+                    ? {
+                        ...elemento,
+                        archived_at: archivar
+                            ? new Date().toISOString()
+                            : null
+                    }
+                    : elemento
+            )
+        )
+
+        return { ok: true }
+    }
+
     return (
         <div className="app">
 
@@ -469,6 +565,7 @@ function App() {
                         usuarios={listaUsuarios}
                         usuario={usuario}
                         revisarReclamacion={revisarReclamacion}
+                        cambiarArchivoReporte={cambiarArchivoReporte}
                     />
                 )}
 

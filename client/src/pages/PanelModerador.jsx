@@ -1,21 +1,33 @@
 import { useState } from 'react'
 import TarjetaRevision from '../components/TarjetaRevision.jsx'
+import TarjetaReporteModerador from '../components/TarjetaReporteModerador.jsx'
+import DetalleReporte from '../components/DetalleReporte.jsx'
 
 function PanelModerador({
     reportes = [],
     reclamaciones = [],
     usuarios = [],
     usuario,
-    revisarReclamacion
+    revisarReclamacion,
+    cambiarArchivoReporte
 }) {
 
     const [pestana, setPestana] = useState('reclamaciones')
 
     const [filtroReclamacion, setFiltroReclamacion] = useState('pending')
 
+    const [filtroReporte, setFiltroReporte] = useState('activos')
+
+    const [reporteSeleccionado, setReporteSeleccionado] = useState(null)
+
     // Obtenemos los reportes que no estan archivados
     const reportesActivos = reportes.filter(
         reporte => reporte.archived_at === null
+    )
+
+    // Obtenemos los reportes archivados
+    const reportesArchivados = reportes.filter(
+        reporte => reporte.archived_at !== null
     )
 
     // Obtenemos las reclamaciones pendientes
@@ -43,6 +55,27 @@ function PanelModerador({
             reclamacion.status === filtroReclamacion
     )
 
+    // Filtramos los reportes segun su estado de archivo
+    const reportesFiltrados = reportes.filter(reporte => {
+
+        if (filtroReporte === 'activos') {
+            return reporte.archived_at === null
+        }
+
+        if (filtroReporte === 'archivados') {
+            return reporte.archived_at !== null
+        }
+
+        return true
+    })
+
+    // Obtenemos la informacion actual del reporte seleccionado
+    const detalleSeleccionado = reporteSeleccionado
+        ? reportes.find(
+            reporte => reporte.id === reporteSeleccionado.id
+        )
+        : null
+
     // Verificamos que el usuario sea moderador
     if (usuario?.role !== 'moderator') {
         return (
@@ -55,6 +88,19 @@ function PanelModerador({
                 </p>
 
             </main>
+        )
+    }
+
+    // Mostramos los detalles del reporte seleccionado
+    if (detalleSeleccionado) {
+        return (
+            <DetalleReporte
+                key={detalleSeleccionado.id}
+                reporte={detalleSeleccionado}
+                usuario={usuario}
+                reclamaciones={[]}
+                regresar={() => setReporteSeleccionado(null)}
+            />
         )
     }
 
@@ -234,13 +280,89 @@ function PanelModerador({
                     <h2>Administrar reportes</h2>
 
                     <p>
-                        Consulta los reportes publicados,
-                        archivados y cerrados.
+                        Consulta y administra los reportes
+                        publicados por la comunidad universitaria.
                     </p>
 
+                    {/* Resumen de publicaciones */}
+                    <div className="resumen-archivo">
+
+                        <p>
+                            Reportes activos: {reportesActivos.length}
+                        </p>
+
+                        <p>
+                            Reportes archivados: {reportesArchivados.length}
+                        </p>
+
+                    </div>
+
+                    {/* Filtro de reportes */}
+                    <div className="filtro-reclamaciones">
+
+                        <label htmlFor="estado-publicacion">
+                            Estado de la publicación
+                        </label>
+
+                        <select
+                            id="estado-publicacion"
+                            value={filtroReporte}
+                            onChange={e =>
+                                setFiltroReporte(e.target.value)
+                            }
+                        >
+                            <option value="activos">
+                                Reportes activos
+                            </option>
+
+                            <option value="archivados">
+                                Reportes archivados
+                            </option>
+
+                            <option value="todos">
+                                Todos los reportes
+                            </option>
+
+                        </select>
+
+                    </div>
+
                     <p>
-                        Reportes activos: {reportesActivos.length}
+                        Reportes encontrados: {reportesFiltrados.length}
                     </p>
+
+                    {/* Mostramos los reportes */}
+                    {reportesFiltrados.length === 0 ? (
+
+                        <div className="sin-resultados">
+
+                            <h3>No hay reportes</h3>
+
+                            <p>
+                                No encontramos publicaciones
+                                con el estado seleccionado.
+                            </p>
+
+                        </div>
+
+                    ) : (
+
+                        <div className="lista-reportes-moderador">
+
+                            {reportesFiltrados.map(reporte => (
+
+                                <TarjetaReporteModerador
+                                    key={reporte.id}
+                                    reporte={reporte}
+                                    verDetalle={setReporteSeleccionado}
+                                    cambiarArchivoReporte={cambiarArchivoReporte}
+                                />
+
+                            ))}
+
+                        </div>
+
+                    )}
 
                 </section>
             )}
