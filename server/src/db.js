@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url))
 const dataDirectory = join(currentDirectory, '..', 'data')
-const databasePath = join(dataDirectory, 'encuentra.sqlite')
+const databasePath = process.env.DATABASE_PATH ?? join(dataDirectory, 'encuentra.sqlite')
 const schemaPath = join(dataDirectory, 'schema.sql')
 
 mkdirSync(dataDirectory, { recursive: true })
