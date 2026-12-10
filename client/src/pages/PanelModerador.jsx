@@ -2,6 +2,8 @@ import { useState } from 'react'
 import TarjetaRevision from '../components/TarjetaRevision.jsx'
 import TarjetaReporteModerador from '../components/TarjetaReporteModerador.jsx'
 import DetalleReporte from '../components/DetalleReporte.jsx'
+import TarjetaCustodia from '../components/TarjetaCustodia.jsx'
+import HistorialCustodia from '../components/HistorialCustodia.jsx'
 
 function PanelModerador({
     reportes = [],
@@ -9,7 +11,9 @@ function PanelModerador({
     usuarios = [],
     usuario,
     revisarReclamacion,
-    cambiarArchivoReporte
+    cambiarArchivoReporte,
+    movimientosCustodia = [],
+    registrarMovimientoCustodia
 }) {
 
     const [pestana, setPestana] = useState('reclamaciones')
@@ -19,6 +23,8 @@ function PanelModerador({
     const [filtroReporte, setFiltroReporte] = useState('activos')
 
     const [reporteSeleccionado, setReporteSeleccionado] = useState(null)
+
+    const [filtroCustodia, setFiltroCustodia] = useState('todos')
 
     // Obtenemos los reportes que no estan archivados
     const reportesActivos = reportes.filter(
@@ -103,6 +109,16 @@ function PanelModerador({
             />
         )
     }
+
+    // Filtramos los objetos encontrados segun su custodia
+    const objetosCustodia = reportesActivos.filter(
+        reporte =>
+            reporte.kind === 'found' &&
+            (
+                filtroCustodia === 'todos' ||
+                reporte.custody_status === filtroCustodia
+            )
+    )
 
     return (
         <main className="pagina-moderador">
@@ -367,7 +383,7 @@ function PanelModerador({
                 </section>
             )}
 
-            {/* Administracion de custodia */}
+                        {/* Administracion de custodia */}
             {pestana === 'custodia' && (
                 <section>
 
@@ -378,10 +394,102 @@ function PanelModerador({
                         de los objetos encontrados.
                     </p>
 
+                    <div className="filtro-reclamaciones">
+
+                        <label htmlFor="filtro-custodia">
+                            Estado de custodia
+                        </label>
+
+                        <select
+                            id="filtro-custodia"
+                            value={filtroCustodia}
+                            onChange={e =>
+                                setFiltroCustodia(e.target.value)
+                            }
+                        >
+
+                            <option value="todos">
+                                Todos los objetos
+                            </option>
+
+                            <option value="finder">
+                                Persona que lo encontró
+                            </option>
+
+                            <option value="secretariat">
+                                Secretaría
+                            </option>
+
+                            <option value="owner">
+                                Propietario
+                            </option>
+
+                        </select>
+
+                    </div>
+
                     <p>
-                        Objetos en Secretaría:
-                        {' '}{objetosSecretaria.length}
+                        Objetos encontrados: {objetosCustodia.length}
                     </p>
+
+                    {objetosCustodia.length === 0 ? (
+
+                        <div className="sin-resultados">
+
+                            <h3>No hay objetos</h3>
+
+                            <p>
+                                No encontramos objetos con
+                                la custodia seleccionada.
+                            </p>
+
+                        </div>
+
+                    ) : (
+
+                        <div className="lista-reportes-moderador">
+
+                            {objetosCustodia.map(reporte => {
+
+                                // Buscamos la reclamacion aprobada
+                                const reclamacionAprobada =
+                                    reclamaciones.find(
+                                        reclamacion =>
+                                            reclamacion.report_id === reporte.id &&
+                                            reclamacion.status === 'approved'
+                                    )
+
+                                // Buscamos al propietario
+                                const solicitante = usuarios.find(
+                                    elemento =>
+                                        elemento.id ===
+                                        reclamacionAprobada?.claimant_id
+                                )
+
+                                return (
+
+                                    <TarjetaCustodia
+                                        key={reporte.id}
+                                        reporte={reporte}
+                                        reclamacionAprobada={reclamacionAprobada}
+                                        solicitante={solicitante}
+                                        registrarMovimientoCustodia={
+                                            registrarMovimientoCustodia
+                                        }
+                                    />
+
+                                )
+                            })}
+
+                        </div>
+
+                    )}
+
+                    <HistorialCustodia
+                        movimientos={movimientosCustodia}
+                        reportes={reportes}
+                        usuarios={usuarios}
+                    />
 
                 </section>
             )}

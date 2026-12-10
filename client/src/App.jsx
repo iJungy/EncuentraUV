@@ -10,6 +10,7 @@ import reportes from './data/reportes.js'
 import reclamaciones from './data/reclamaciones.js'
 import MisReportes from './pages/MisReportes.jsx'
 import PanelModerador from './pages/PanelModerador.jsx'
+import movimientosCustodia from './data/movimientosCustodia.js'
 import './App.css'
 
 // Cuentas ficticias para pruebas locales
@@ -40,6 +41,8 @@ function App() {
 
     const [usuario, setUsuario] = useState(null)
     const [vistaPendiente, setVistaPendiente] = useState(null)
+    const [listaMovimientosCustodia, setListaMovimientosCustodia] =
+    useState(movimientosCustodia)
 
     // Controlamos el acceso a las diferentes paginas
     function cambiarVista(nuevaVista) {
@@ -492,7 +495,172 @@ function App() {
 
         return { ok: true }
     }
+            // Registramos los movimientos de custodia
+    function registrarMovimientoCustodia(id, accion, observaciones) {
 
+        // Verificamos los permisos del usuario
+        if (usuario?.role !== 'moderator') {
+            return {
+                ok: false,
+                mensaje: 'No tienes permiso para realizar esta acción.'
+            }
+        }
+
+        // Validamos el tipo de movimiento
+        if (
+            accion !== 'transfer_to_secretariat' &&
+            accion !== 'delivery_to_owner'
+        ) {
+            return {
+                ok: false,
+                mensaje: 'El movimiento no es válido.'
+            }
+        }
+
+        // Buscamos el reporte
+        const reporte = listaReportes.find(
+            elemento => elemento.id === id
+        )
+
+        if (!reporte) {
+            return {
+                ok: false,
+                mensaje: 'No encontramos el reporte.'
+            }
+        }
+
+        // Validamos que el objeto pueda cambiar de custodia
+        if (
+            reporte.kind !== 'found' ||
+            reporte.case_status !== 'open' ||
+            reporte.archived_at !== null
+        ) {
+            return {
+                ok: false,
+                mensaje: 'Este reporte no permite movimientos de custodia.'
+            }
+        }
+
+        // Validamos las observaciones
+        const nota = typeof observaciones === 'string'
+            ? observaciones.trim()
+            : ''
+
+        if (!nota) {
+            return {
+                ok: false,
+                mensaje: 'Escribe las observaciones del movimiento.'
+            }
+        }
+
+        if (nota.length > 1000) {
+            return {
+                ok: false,
+                mensaje: 'Las observaciones son demasiado largas.'
+            }
+        }
+
+        let nuevaCustodia
+        let nuevoEstado = reporte.case_status
+        let reclamacionAprobada = null
+
+        // Trasladamos el objeto a Secretaria
+        if (accion === 'transfer_to_secretariat') {
+
+            if (reporte.custody_status !== 'finder') {
+                return {
+                    ok: false,
+                    mensaje: 'El objeto no puede trasladarse a Secretaría.'
+                }
+            }
+
+            nuevaCustodia = 'secretariat'
+        }
+
+        // Entregamos el objeto a su propietario
+        if (accion === 'delivery_to_owner') {
+
+            if (reporte.custody_status !== 'secretariat') {
+                return {
+                    ok: false,
+                    mensaje: 'El objeto debe estar en Secretaría.'
+                }
+            }
+
+            // Buscamos una reclamacion aprobada
+            reclamacionAprobada = listaReclamaciones.find(
+                reclamacion =>
+                    reclamacion.report_id === id &&
+                    reclamacion.status === 'approved'
+            )
+
+            if (!reclamacionAprobada) {
+                return {
+                    ok: false,
+                    mensaje: 'El objeto no tiene una reclamación aprobada.'
+                }
+            }
+
+            nuevaCustodia = 'owner'
+            nuevoEstado = 'closed'
+        }
+
+        const fechaMovimiento = new Date().toISOString()
+
+        // Creamos el registro del movimiento
+        const nuevoMovimiento = {
+            id: crypto.randomUUID(),
+            report_id: reporte.id,
+            event_type: accion,
+            from_status: reporte.custody_status,
+            to_status: nuevaCustodia,
+            moderator_id: usuario.id,
+            claim_id: reclamacionAprobada?.id ?? null,
+            note: nota,
+            created_at: fechaMovimiento
+        }
+
+        // Actualizamos la custodia y el estado del reporte
+        setListaReportes(actuales =>
+            actuales.map(elemento =>
+                elemento.id === id
+                    ? {
+                        ...elemento,
+                        custody_status: nuevaCustodia,
+                        case_status: nuevoEstado
+                    }
+                    : elemento
+            )
+        )
+
+        // Guardamos el movimiento en el historial
+        setListaMovimientosCustodia(actuales => [
+            nuevoMovimiento,
+            ...actuales
+        ])
+
+        // Rechazamos las solicitudes pendientes al cerrar el caso
+        if (accion === 'delivery_to_owner') {
+
+            setListaReclamaciones(actuales =>
+                actuales.map(reclamacion =>
+                    reclamacion.report_id === id &&
+                    reclamacion.status === 'pending'
+                        ? {
+                            ...reclamacion,
+                            status: 'rejected',
+                            reviewer_id: usuario.id,
+                            decision_note: 'El objeto ya fue entregado a su propietario.',
+                            decided_at: fechaMovimiento
+                        }
+                        : reclamacion
+                )
+            )
+        }
+
+        return { ok: true }
+    }
+        
     return (
         <div className="app">
 
@@ -566,6 +734,8 @@ function App() {
                         usuario={usuario}
                         revisarReclamacion={revisarReclamacion}
                         cambiarArchivoReporte={cambiarArchivoReporte}
+                        movimientosCustodia={listaMovimientosCustodia}
+                        registrarMovimientoCustodia={registrarMovimientoCustodia}
                     />
                 )}
 

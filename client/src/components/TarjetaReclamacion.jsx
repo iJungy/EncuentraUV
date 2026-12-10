@@ -1,15 +1,25 @@
 function TarjetaReclamacion({ reclamacion, reporte }) {
 
+    // Verificamos si el objeto ya fue entregado
+    const objetoEntregado =
+        reclamacion.status === 'approved' &&
+        reporte?.custody_status === 'owner' &&
+        reporte?.case_status === 'closed'
+
     // Textos para los estados de la reclamacion
     const estados = {
         pending: 'Pendiente de revisión',
-        approved: 'Aprobada',
+        approved: objetoEntregado ? 'Entregada' : 'Aprobada',
         rejected: 'Rechazada'
     }
 
     const mensajes = {
         pending: 'Tu solicitud está pendiente de revisión por un moderador.',
-        approved: 'Tu solicitud fue aprobada por un moderador.',
+
+        approved: objetoEntregado
+            ? 'Tu objeto fue entregado correctamente. El caso se encuentra cerrado.'
+            : 'Tu solicitud fue aprobada por un moderador. La entrega está pendiente.',
+
         rejected: 'Tu solicitud no fue aprobada.'
     }
 

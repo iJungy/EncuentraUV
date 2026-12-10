@@ -2164,3 +2164,215 @@
         gap: 10px;
     }
 }
+
+/* ========================================
+   GESTION DE CUSTODIA
+======================================== */
+
+.formulario-custodia {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--bordes);
+}
+
+.formulario-custodia label {
+    font-weight: 600;
+    color: var(--azul-oscuro);
+}
+
+.formulario-custodia textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--bordes);
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+    min-height: 100px;
+    color: var(--texto);
+    background: var(--blanco);
+}
+
+.formulario-custodia textarea:focus {
+    outline: none;
+    border-color: var(--azul-principal);
+}
+
+.formulario-custodia small {
+    color: #64748b;
+    text-align: right;
+    font-size: 12px;
+}
+
+/* Avisos de custodia */
+
+.aviso-custodia {
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.aviso-custodia p {
+    margin: 5px 0 0;
+}
+
+.aviso-custodia.aprobado {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: var(--exito);
+}
+
+.aviso-custodia.pendiente {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+
+/* Boton de traslado */
+
+.boton-trasladar {
+    background: var(--azul-principal);
+    color: var(--blanco);
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.boton-trasladar:hover {
+    background: var(--azul-oscuro);
+}
+
+/* Historial de custodia */
+
+.historial-custodia {
+    margin-top: 40px;
+    padding-top: 25px;
+    border-top: 2px solid var(--bordes);
+}
+
+.historial-custodia h2 {
+    color: var(--azul-oscuro);
+    margin-bottom: 8px;
+}
+
+.lista-historial-custodia {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 320px), 1fr)
+    );
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.movimiento-custodia {
+    background: var(--blanco);
+    border: 1px solid var(--bordes);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    overflow-wrap: anywhere;
+}
+
+.movimiento-custodia h3 {
+    color: var(--azul-oscuro);
+    font-size: 17px;
+    margin: 15px 0;
+}
+
+.movimiento-custodia p {
+    color: var(--texto);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Etiquetas de movimientos */
+
+.etiqueta-movimiento {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.etiqueta-movimiento.traslado {
+    background: #dbeafe;
+    color: var(--azul-principal);
+}
+
+.etiqueta-movimiento.entrega {
+    background: #dcfce7;
+    color: var(--exito);
+}
+
+/* Ruta del objeto */
+
+.ruta-custodia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px;
+    margin: 15px 0;
+    background: var(--fondo);
+    border-radius: 8px;
+    color: var(--azul-oscuro);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ruta-custodia span:nth-child(2) {
+    color: var(--verde-principal);
+    font-size: 22px;
+}
+
+/* Observaciones del historial */
+
+.nota-custodia {
+    background: var(--fondo);
+    border-left: 3px solid var(--azul-principal);
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 5px;
+}
+
+.nota-custodia strong {
+    color: var(--azul-oscuro);
+    font-size: 14px;
+}
+
+.nota-custodia p {
+    margin: 5px 0 0;
+    white-space: pre-wrap;
+}
+
+/* Adaptacion a dispositivos moviles */
+
+@media (max-width: 700px) {
+
+    .formulario-custodia button {
+        width: 100%;
+    }
+
+    .lista-historial-custodia {
+        grid-template-columns: 1fr;
+    }
+
+    .movimiento-custodia {
+        padding: 15px;
+    }
+
+    .ruta-custodia {
+        font-size: 12px;
+    }
+}

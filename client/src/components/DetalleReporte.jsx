@@ -42,6 +42,12 @@ function DetalleReporte({
         reclamacion => reclamacion.status === 'approved'
     )
 
+    // Verificamos si el objeto ya fue entregado
+    const objetoEntregado =
+        Boolean(reclamacionAprobada) &&
+        reporte.custody_status === 'owner' &&
+        reporte.case_status === 'closed'
+
     // Buscamos si existe una reclamacion rechazada
     const reclamacionRechazada = reclamaciones.find(
         reclamacion => reclamacion.status === 'rejected'
@@ -278,16 +284,31 @@ function DetalleReporte({
             {reclamacionAprobada && (
                 <div className="aviso-reclamacion aprobada">
 
-                    <h3>Reclamación aprobada</h3>
+                    <h3>
+                        {objetoEntregado
+                            ? 'Objeto entregado'
+                            : 'Reclamación aprobada'}
+                    </h3>
 
-                    <p>
-                        Tu solicitud fue aprobada por un moderador.
-                    </p>
+                    {objetoEntregado ? (
 
-                    {reporte.custody_status !== 'owner' && (
                         <p>
-                            La entrega del objeto todavía está pendiente.
+                            Tu objeto fue entregado correctamente.
+                            El caso se encuentra cerrado.
                         </p>
+
+                    ) : (
+
+                        <>
+                            <p>
+                                Tu solicitud fue aprobada por un moderador.
+                            </p>
+
+                            <p>
+                                La entrega del objeto todavía está pendiente.
+                            </p>
+                        </>
+
                     )}
 
                 </div>
