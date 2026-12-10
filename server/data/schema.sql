@@ -101,3 +101,17 @@ BEFORE DELETE ON custody_events
 BEGIN
   SELECT RAISE(ABORT, 'custody events are immutable');
 END;
+
+CREATE TABLE IF NOT EXISTS report_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  report_id INTEGER NOT NULL,
+  image_path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (report_id)
+    REFERENCES reports(id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS report_images_report_idx
+  ON report_images(report_id);
