@@ -5,6 +5,7 @@ import authRoutes from './routes/auth_routes.js'
 import { getJwtSecret } from './middleware/auth.js'
 import reportsRoutes from './routes/reports.js'
 import claimsRoutes from './routes/claim_routes.js'
+import custodyRoutes from './routes/custody_routes.js'
 
 getJwtSecret()
 
@@ -32,8 +33,8 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/reports', reportsRoutes)
 app.use('/api', claimsRoutes)
-app.use('/api/auth', authRoutes)
-
+app.use('/api', authRoutes)
+app.use('/api', custodyRoutes)
 app.use((_req, res) => {
   res.status(404).json({
     error: {
