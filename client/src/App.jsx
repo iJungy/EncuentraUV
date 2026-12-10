@@ -9,6 +9,7 @@ import Registro from './pages/Registro.jsx'
 import reportes from './data/reportes.js'
 import reclamaciones from './data/reclamaciones.js'
 import MisReportes from './pages/MisReportes.jsx'
+import PanelModerador from './pages/PanelModerador.jsx'
 import './App.css'
 
 // Cuentas ficticias para pruebas locales
@@ -360,15 +361,15 @@ function App() {
                 )}
 
                 {vista === 'misReportes' && usuario && (
-                     <MisReportes
+                    <MisReportes
                         reportes={listaReportes}
                         reclamaciones={listaReclamaciones.filter(
-                        reclamacion =>
-                    reclamacion.claimant_id === usuario.id
-                )}
-                    usuario={usuario}
-                     cambiarVista={cambiarVista}
-                 />
+                            reclamacion =>
+                                reclamacion.claimant_id === usuario.id
+                        )}
+                        usuario={usuario}
+                        cambiarVista={cambiarVista}
+                    />
                 )}
 
                 {vista === 'publicar' && usuario && (
@@ -378,11 +379,14 @@ function App() {
                     />
                 )}
 
-                {vista === 'moderador' &&
-                    usuario?.role === 'moderator' && (
-                        <h2>Panel del moderador</h2>
-                    )
-                }
+                {vista === 'moderador' && usuario?.role === 'moderator' && (
+                    <PanelModerador
+                        reportes={listaReportes}
+                        reclamaciones={listaReclamaciones}
+                        usuarios={listaUsuarios}
+                        usuario={usuario}
+                    />
+                )}
 
             </div>
 

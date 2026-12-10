@@ -1621,3 +1621,203 @@
         padding: 18px;
     }
 }
+
+/* Panel del moderador */
+
+.pagina-moderador {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 25px;
+}
+
+/* Estadisticas generales */
+
+.resumen-moderador {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.estadistica-moderador {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background-color: var(--blanco);
+    border: 1px solid var(--bordes);
+    border-radius: 12px;
+    padding: 25px 15px;
+    text-align: center;
+}
+
+.estadistica-moderador strong {
+    font-size: 2.5rem;
+    color: var(--azul-principal);
+}
+
+.estadistica-moderador span {
+    color: var(--texto);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Colores de las estadisticas */
+
+.estadistica-moderador:nth-child(2) strong {
+    color: var(--pendiente);
+}
+
+.estadistica-moderador:nth-child(3) strong {
+    color: var(--verde-oscuro);
+}
+
+.estadistica-moderador:nth-child(4) strong {
+    color: #64748B;
+}
+
+/* Pestanas del moderador */
+
+.pestanas-moderador {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--bordes);
+}
+
+.pestanas-moderador button {
+    flex: 1;
+    padding: 14px 20px;
+    border: 1px solid var(--azul-principal);
+    border-radius: 8px;
+    background-color: var(--blanco);
+    color: var(--azul-principal);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.pestanas-moderador button:hover {
+    background-color: #EAF1F9;
+}
+
+.pestanas-moderador button.activa {
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+}
+
+/* Contenido del panel */
+
+.pagina-moderador > section {
+    background-color: var(--blanco);
+    border: 1px solid var(--bordes);
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.pagina-moderador > section > h2 {
+    color: var(--azul-oscuro);
+    margin-bottom: 12px;
+}
+
+.pagina-moderador > section > p {
+    color: var(--texto);
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+/* Adaptacion para pantallas medianas */
+
+@media (max-width: 900px) {
+
+    .resumen-moderador {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Adaptacion para dispositivos moviles */
+
+@media (max-width: 600px) {
+
+    .pagina-moderador {
+        padding: 25px 15px;
+    }
+
+    .resumen-moderador {
+        gap: 10px;
+    }
+
+    .estadistica-moderador {
+        padding: 18px 10px;
+    }
+
+    .estadistica-moderador strong {
+        font-size: 1.8rem;
+    }
+
+    .estadistica-moderador span {
+        font-size: 0.8rem;
+    }
+
+    .pestanas-moderador {
+        flex-direction: column;
+    }
+
+    .pagina-moderador > section {
+        padding: 18px;
+    }
+}
+
+/* Filtro de reclamaciones del moderador */
+
+.filtro-reclamaciones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 300px;
+    margin: 25px 0;
+}
+
+.filtro-reclamaciones label {
+    color: var(--azul-oscuro);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.filtro-reclamaciones select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--bordes);
+    border-radius: 8px;
+    background-color: var(--blanco);
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.filtro-reclamaciones select:focus {
+    outline: 2px solid var(--azul-principal);
+}
+
+/* Informacion del estudiante solicitante */
+
+.datos-solicitante {
+    background-color: #EAF1F9;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.datos-solicitante h4 {
+    color: var(--azul-oscuro);
+    margin-bottom: 10px;
+}
+
+.datos-solicitante p:last-child {
+    margin-bottom: 0;
+}
