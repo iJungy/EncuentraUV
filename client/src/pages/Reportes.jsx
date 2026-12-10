@@ -4,7 +4,12 @@ import FiltrosReportes from '../components/FiltrosReportes.jsx'
 import DetalleReporte from '../components/DetalleReporte.jsx'
 import { normalizarTexto } from '../utils/reportes.js'
 
-function Reportes({ reportes }) {
+function Reportes({
+    reportes,
+    usuario,
+    reclamaciones,
+    registrarReclamacion
+}) {
 
     const [busqueda, setBusqueda] = useState('')
     const [tipo, setTipo] = useState('todos')
@@ -12,22 +17,22 @@ function Reportes({ reportes }) {
     const [estado, setEstado] = useState('todos')
     const [seleccionado, setSeleccionado] = useState(null)
 
-    // Excluimos los reportes archivados
+    // Mostramos solamente los reportes que no estan archivados
     const reportesVisibles = reportes.filter(
-        (reporte) => reporte.archived_at === null
+        reporte => reporte.archived_at === null
     )
 
-    // Obtenemos las categorias sin repetirlas
+    // Obtenemos las categorias disponibles
     const categorias = [
         ...new Set(
-            reportesVisibles.map((reporte) => reporte.category)
+            reportesVisibles.map(reporte => reporte.category)
         )
     ].sort()
 
     const texto = normalizarTexto(busqueda)
 
-    // Aplicamos los filtros seleccionados
-    const reportesFiltrados = reportesVisibles.filter((reporte) => {
+    // Aplicamos los filtros de busqueda
+    const reportesFiltrados = reportesVisibles.filter(reporte => {
 
         const coincideBusqueda =
             normalizarTexto(reporte.description).includes(texto) ||
@@ -43,18 +48,38 @@ function Reportes({ reportes }) {
         const coincideEstado =
             estado === 'todos' || reporte.case_status === estado
 
-        return coincideBusqueda &&
+        return (
+            coincideBusqueda &&
             coincideTipo &&
             coincideCategoria &&
             coincideEstado
+        )
     })
 
-    // Mostramos el objeto seleccionado
-    if (seleccionado) {
+    // Obtenemos la informacion actual del reporte seleccionado
+    const reporteSeleccionado = seleccionado
+        ? reportesVisibles.find(
+            reporte => reporte.id === seleccionado.id
+        )
+        : null
+
+    // Mostramos los detalles del reporte seleccionado
+    if (reporteSeleccionado) {
+
+        // Obtenemos las reclamaciones del usuario para este objeto
+        const reclamacionesReporte = reclamaciones.filter(
+            reclamacion =>
+                reclamacion.report_id === reporteSeleccionado.id &&
+                reclamacion.claimant_id === usuario.id
+        )
+
         return (
             <DetalleReporte
-                key={seleccionado.id}
-                reporte={seleccionado}
+                key={reporteSeleccionado.id}
+                reporte={reporteSeleccionado}
+                usuario={usuario}
+                reclamaciones={reclamacionesReporte}
+                registrarReclamacion={registrarReclamacion}
                 regresar={() => setSeleccionado(null)}
             />
         )
@@ -87,20 +112,31 @@ function Reportes({ reportes }) {
             </p>
 
             {reportesFiltrados.length === 0 ? (
+
                 <div className="sin-resultados">
+
                     <h3>No encontramos objetos</h3>
+
                     <p>Intenta realizar otra búsqueda.</p>
+
                 </div>
+
             ) : (
+
                 <div className="lista-reportes">
-                    {reportesFiltrados.map((reporte) => (
+
+                    {reportesFiltrados.map(reporte => (
+
                         <TarjetaReporte
                             key={reporte.id}
                             reporte={reporte}
                             verDetalle={setSeleccionado}
                         />
+
                     ))}
+
                 </div>
+
             )}
 
         </main>

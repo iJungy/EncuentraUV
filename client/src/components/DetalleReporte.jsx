@@ -7,23 +7,57 @@ import {
     mostrarFecha
 } from '../utils/reportes.js'
 
-function DetalleReporte({ reporte, regresar }) {
+function DetalleReporte({
+    reporte,
+    usuario,
+    reclamaciones = [],
+    registrarReclamacion,
+    regresar
+}) {
 
     const [imagenActual, setImagenActual] = useState(0)
     const [mostrarFormulario, setMostrarFormulario] = useState(false)
-    const [solicitudEnviada, setSolicitudEnviada] = useState(false)
+    const [errorReclamacion, setErrorReclamacion] = useState('')
 
     const imagenes = reporte.images || []
 
-    // Verificamos si el objeto puede ser reclamado
-    const puedeReclamar =
+    // Verificamos si el objeto esta disponible
+    const objetoDisponible =
         reporte.kind === 'found' &&
         reporte.case_status === 'open' &&
         reporte.custody_status !== 'owner' &&
         reporte.archived_at === null
 
+    // Verificamos si el reporte pertenece al usuario
+    const esReportePropio =
+        reporte.created_by === usuario?.id
+
+    // Buscamos si existe una reclamacion pendiente
+    const reclamacionPendiente = reclamaciones.find(
+        reclamacion => reclamacion.status === 'pending'
+    )
+
+    // Buscamos si existe una reclamacion aprobada
+    const reclamacionAprobada = reclamaciones.find(
+        reclamacion => reclamacion.status === 'approved'
+    )
+
+    // Buscamos si existe una reclamacion rechazada
+    const reclamacionRechazada = reclamaciones.find(
+        reclamacion => reclamacion.status === 'rejected'
+    )
+
+    // Verificamos si el usuario puede reclamar el objeto
+    const puedeReclamar =
+        objetoDisponible &&
+        usuario?.role === 'student' &&
+        !esReportePropio &&
+        !reclamacionPendiente &&
+        !reclamacionAprobada
+
     // Mostramos la fotografia anterior
     function imagenAnterior() {
+
         setImagenActual(actual =>
             actual === 0 ? imagenes.length - 1 : actual - 1
         )
@@ -31,6 +65,7 @@ function DetalleReporte({ reporte, regresar }) {
 
     // Mostramos la siguiente fotografia
     function imagenSiguiente() {
+
         setImagenActual(actual =>
             actual === imagenes.length - 1 ? 0 : actual + 1
         )
@@ -38,23 +73,35 @@ function DetalleReporte({ reporte, regresar }) {
 
     // Abrimos el formulario de reclamacion
     function solicitarReclamacion() {
-        setMostrarFormulario(true)
+
+        setErrorReclamacion('')
+
+        if (puedeReclamar) {
+            setMostrarFormulario(true)
+        }
     }
 
-    // Cerramos el formulario sin enviar la solicitud
+    // Cerramos el formulario
     function cancelarReclamacion() {
+
         setMostrarFormulario(false)
+        setErrorReclamacion('')
     }
 
-    // Simulamos el envio de la reclamacion
-    function enviarReclamacion(nuevaReclamacion) {
+    // Registramos la solicitud de reclamacion
+    function enviarReclamacion(datosReclamacion) {
 
-        if (nuevaReclamacion.report_id !== reporte.id) {
+        setErrorReclamacion('')
+
+        const resultado = registrarReclamacion(datosReclamacion)
+
+        if (!resultado.ok) {
+
+            setErrorReclamacion(resultado.mensaje)
             return
         }
 
         setMostrarFormulario(false)
-        setSolicitudEnviada(true)
     }
 
     return (
@@ -142,40 +189,43 @@ function DetalleReporte({ reporte, regresar }) {
             <div className="estado-custodia">
 
                 <div className="campo-detalle">
+
                     <span>Estado del caso</span>
 
                     <strong className={`estado-caso ${reporte.case_status}`}>
                         {mostrarEstado(reporte.case_status)}
                     </strong>
+
                 </div>
 
                 <div className="campo-detalle">
+
                     <span>Custodia del objeto</span>
 
                     <strong className="custodia-detalle">
                         {mostrarCustodia(reporte.custody_status)}
                     </strong>
+
                 </div>
 
             </div>
 
-            {/* Avisos dependiendo del estado del reporte */}
+            {/* Avisos sobre el estado del objeto */}
             {reporte.case_status === 'closed' && (
                 <p className="aviso-reporte">
                     Este caso ya se encuentra cerrado.
                 </p>
             )}
 
-            {puedeReclamar &&
+            {objetoDisponible &&
                 reporte.custody_status === 'secretariat' && (
                     <p className="aviso-reporte">
-                        ⓘ El objeto se encuentra en Secretaría
-                        y continúa disponible para reclamación.
+                        ⓘ El objeto se encuentra en Secretaría.
                     </p>
                 )
             }
 
-            {puedeReclamar &&
+            {objetoDisponible &&
                 reporte.custody_status === 'finder' && (
                     <p className="aviso-reporte">
                         ⓘ El objeto se encuentra bajo el resguardo
@@ -184,28 +234,93 @@ function DetalleReporte({ reporte, regresar }) {
                 )
             }
 
-            {/* Confirmacion temporal de la solicitud */}
-            {solicitudEnviada && (
-                <div
-                    className="confirmacion-reclamacion"
-                    role="status"
-                >
+            {/* Aviso para el autor del reporte */}
+            {esReportePropio && (
+                <div className="aviso-reporte">
 
-                    <h3>Solicitud completada</h3>
+                    <strong>Este reporte fue publicado por ti.</strong>
 
-                    <p>
-                        Tu solicitud se ha procesado correctamente
-                        en el modo de prueba.
-                    </p>
+                    {objetoDisponible && (
+                        <p>
+                            No puedes solicitar una reclamación
+                            de tus propios reportes.
+                        </p>
+                    )}
 
                 </div>
             )}
 
+            {/* Reclamacion pendiente */}
+            {reclamacionPendiente && (
+                <div
+                    className="aviso-reclamacion pendiente"
+                    role="status"
+                >
+
+                    <h3>Reclamación pendiente</h3>
+
+                    <p>
+                        Tu solicitud está pendiente de revisión.
+                        Espera a que un moderador la revise.
+                    </p>
+
+                    <span>
+                        Fecha de solicitud: {
+                            new Date(reclamacionPendiente.created_at)
+                                .toLocaleDateString('es-MX')
+                }
+                    </span>
+
+                </div>
+            )}
+
+            {/* Reclamacion aprobada */}
+            {reclamacionAprobada && (
+                <div className="aviso-reclamacion aprobada">
+
+                    <h3>Reclamación aprobada</h3>
+
+                    <p>
+                        Tu solicitud fue aprobada por un moderador.
+                    </p>
+
+                    {reporte.custody_status !== 'owner' && (
+                        <p>
+                            La entrega del objeto todavía está pendiente.
+                        </p>
+                    )}
+
+                </div>
+            )}
+
+            {/* Reclamacion rechazada */}
+            {reclamacionRechazada &&
+                !reclamacionPendiente &&
+                !reclamacionAprobada && (
+                    <div className="aviso-reclamacion rechazada">
+
+                        <h3>Reclamación rechazada</h3>
+
+                        <p>
+                            Tu solicitud anterior no fue aprobada.
+                        </p>
+
+                        {puedeReclamar && (
+                            <p>
+                                Puedes enviar una nueva solicitud
+                                con información adicional.
+                            </p>
+                        )}
+
+                    </div>
+                )
+            }
+
             {/* Acciones disponibles */}
-            {!mostrarFormulario && (
+            {(!mostrarFormulario || !puedeReclamar) && (
                 <div className="acciones-detalle">
 
-                    {puedeReclamar && !solicitudEnviada && (
+                    {puedeReclamar && (
                         <button
                             className="boton-reclamacion"
                             onClick={solicitarReclamacion}
@@ -231,6 +346,13 @@ function DetalleReporte({ reporte, regresar }) {
                     enviar={enviarReclamacion}
                     cancelar={cancelarReclamacion}
                 />
+            )}
+
+            {/* Errores al registrar la solicitud */}
+            {errorReclamacion && (
+                <p className="error-formulario" role="alert">
+                    {errorReclamacion}
+                </p>
             )}
 
         </main>

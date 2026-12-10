@@ -7,6 +7,7 @@ import PublicarReporte from './pages/PublicarReporte.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import reportes from './data/reportes.js'
+import reclamaciones from './data/reclamaciones.js'
 import './App.css'
 
 // Cuentas ficticias para pruebas locales
@@ -32,6 +33,9 @@ function App() {
     const [vista, setVista] = useState('inicio')
     const [listaReportes, setListaReportes] = useState(reportes)
     const [listaUsuarios, setListaUsuarios] = useState(usuariosPrueba)
+    const [listaReclamaciones, setListaReclamaciones] =
+        useState(reclamaciones)
+
     const [usuario, setUsuario] = useState(null)
     const [vistaPendiente, setVistaPendiente] = useState(null)
 
@@ -46,7 +50,6 @@ function App() {
         ]
 
         if (!usuario && vistasProtegidas.includes(nuevaVista)) {
-
             setVistaPendiente(nuevaVista)
             setVista('login')
             return
@@ -61,7 +64,6 @@ function App() {
             return
         }
 
-        // Evitamos abrir el login o registro con una sesion activa
         if (
             usuario &&
             (nuevaVista === 'login' || nuevaVista === 'registro')
@@ -89,7 +91,6 @@ function App() {
             }
         }
 
-        // Conservamos los datos del usuario sin su contraseña
         const usuarioActivo = {
             id: usuarioEncontrado.id,
             display_name: usuarioEncontrado.display_name,
@@ -129,7 +130,6 @@ function App() {
             }
         }
 
-        // Verificamos que el correo no este registrado
         const correoExistente = listaUsuarios.some(
             cuenta => cuenta.email === correo
         )
@@ -197,6 +197,121 @@ function App() {
         setVista('reportes')
     }
 
+    // Registramos una nueva reclamacion
+    function registrarReclamacion(datosReclamacion) {
+
+        // Verificamos que exista una sesion activa
+        if (!usuario) {
+            return {
+                ok: false,
+                mensaje: 'Debes iniciar sesión.'
+            }
+        }
+
+        // Solo los estudiantes pueden reclamar objetos
+        if (usuario.role !== 'student') {
+            return {
+                ok: false,
+                mensaje: 'No tienes permiso para realizar reclamaciones.'
+            }
+        }
+
+        // Buscamos el reporte correspondiente
+        const reporte = listaReportes.find(
+            elemento => elemento.id === datosReclamacion.report_id
+        )
+
+        if (!reporte) {
+            return {
+                ok: false,
+                mensaje: 'No encontramos este reporte.'
+            }
+        }
+
+        // Verificamos que el objeto siga disponible
+        if (
+            reporte.kind !== 'found' ||
+            reporte.case_status !== 'open' ||
+            reporte.custody_status === 'owner' ||
+            reporte.archived_at !== null
+        ) {
+            return {
+                ok: false,
+                mensaje: 'Este objeto ya no está disponible para reclamación.'
+            }
+        }
+
+        // Evitamos que el usuario reclame sus propios reportes
+        if (reporte.created_by === usuario.id) {
+            return {
+                ok: false,
+                mensaje: 'No puedes reclamar un objeto que tú publicaste.'
+            }
+        }
+
+        // Buscamos solicitudes pendientes del mismo usuario
+        const reclamacionExistente = listaReclamaciones.some(
+            reclamacion =>
+                reclamacion.report_id === reporte.id &&
+                reclamacion.claimant_id === usuario.id &&
+                reclamacion.status === 'pending'
+        )
+
+        if (reclamacionExistente) {
+            return {
+                ok: false,
+                mensaje: 'Ya tienes una solicitud pendiente para este objeto.'
+            }
+        }
+
+        // Verificamos si ya existe una reclamacion aprobada
+        const reclamacionAprobada = listaReclamaciones.some(
+            reclamacion =>
+                reclamacion.report_id === reporte.id &&
+                reclamacion.status === 'approved'
+        )
+
+        if (reclamacionAprobada) {
+            return {
+                ok: false,
+                mensaje: 'Este objeto ya tiene una reclamación aprobada.'
+            }
+        }
+
+        // Validamos la evidencia
+        const evidencia =
+            typeof datosReclamacion.private_evidence === 'string'
+                ? datosReclamacion.private_evidence.trim()
+                : ''
+
+        if (evidencia.length < 20 || evidencia.length > 1000) {
+            return {
+                ok: false,
+                mensaje: 'La evidencia debe tener entre 20 y 1000 caracteres.'
+            }
+        }
+
+        // Creamos la nueva reclamacion
+        const nuevaReclamacion = {
+            id: Date.now(),
+            report_id: reporte.id,
+            claimant_id: usuario.id,
+            private_evidence: evidencia,
+            status: 'pending',
+            reviewer_id: null,
+            decision_note: null,
+            created_at: new Date().toISOString(),
+            decided_at: null
+        }
+
+        setListaReclamaciones(actuales => [
+            nuevaReclamacion,
+            ...actuales
+        ])
+
+        return { ok: true }
+    }
+
     return (
         <div className="app">
 
@@ -234,6 +349,12 @@ function App() {
                 {vista === 'reportes' && usuario && (
                     <Reportes
                         reportes={listaReportes}
+                        usuario={usuario}
+                        reclamaciones={listaReclamaciones.filter(
+                            reclamacion =>
+                                reclamacion.claimant_id === usuario.id
+                        ).map(({ private_evidence, ...datos }) => datos)}
+                        registrarReclamacion={registrarReclamacion}
                     />
                 )}
 

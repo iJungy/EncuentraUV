@@ -1219,3 +1219,52 @@
     background-color: #126332;
     color: var(--blanco);
 }
+
+
+/* Estados de las reclamaciones */
+
+.aviso-reclamacion {
+    padding: 22px;
+    border: 1px solid;
+    border-radius: 12px;
+    margin-top: 25px;
+}
+
+.aviso-reclamacion h3 {
+    color: inherit;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.aviso-reclamacion p {
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.aviso-reclamacion span {
+    font-size: 0.85rem;
+}
+
+/* Reclamacion pendiente */
+
+.aviso-reclamacion.pendiente {
+    background-color: #FFFBEB;
+    border-color: #FDE68A;
+    color: #92400E;
+}
+
+/* Reclamacion aprobada */
+
+.aviso-reclamacion.aprobada {
+    background-color: #DCFCE7;
+    border-color: #BBF7D0;
+    color: var(--verde-oscuro);
+}
+
+/* Reclamacion rechazada */
+
+.aviso-reclamacion.rechazada {
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+    color: #B91C1C;
+}
