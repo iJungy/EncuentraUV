@@ -17,7 +17,7 @@ const reportColumns = `
   case_status,
   custody_status,
   archived_at,
-  created_at
+  created_at,
   EXISTS (
     SELECT 1
     FROM claims c

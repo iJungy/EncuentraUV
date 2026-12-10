@@ -31,9 +31,9 @@ app.get('/api/health', (_req, res) => {
   })
 })
 
+app.use('/api/auth', authRoutes)
 app.use('/api/reports', reportsRoutes)
 app.use('/api', claimsRoutes)
-app.use('/api', authRoutes)
 app.use('/api', custodyRoutes)
 app.use((_req, res) => {
   res.status(404).json({
