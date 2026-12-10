@@ -8,6 +8,7 @@ import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import reportes from './data/reportes.js'
 import reclamaciones from './data/reclamaciones.js'
+import MisReportes from './pages/MisReportes.jsx'
 import './App.css'
 
 // Cuentas ficticias para pruebas locales
@@ -359,7 +360,15 @@ function App() {
                 )}
 
                 {vista === 'misReportes' && usuario && (
-                    <h2>Mis reportes</h2>
+                     <MisReportes
+                        reportes={listaReportes}
+                        reclamaciones={listaReclamaciones.filter(
+                        reclamacion =>
+                    reclamacion.claimant_id === usuario.id
+                )}
+                    usuario={usuario}
+                     cambiarVista={cambiarVista}
+                 />
                 )}
 
                 {vista === 'publicar' && usuario && (
