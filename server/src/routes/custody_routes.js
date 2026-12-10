@@ -50,6 +50,17 @@ function eventForClient(row) {
   }
 }
 
+router.get('/custody-events', requireRole('moderator'), (_req, res) => {
+  const events = db
+    .prepare(`
+      ${eventSelect}
+      ORDER BY e.created_at DESC, e.id DESC
+    `)
+    .all()
+
+  return res.json({ data: events.map(eventForClient) })
+})
+
 router.get('/reports/:reportId/history', (req, res) => {
   const reportId = parseId(req.params.reportId)
 

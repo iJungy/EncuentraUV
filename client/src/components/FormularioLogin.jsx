@@ -20,15 +20,6 @@ function FormularioLogin({ iniciarSesion, registrar, regresar }) {
             return
         }
 
-        // Permitimos correos de estudiantes y personal de la UV
-        const correoInstitucional =
-            /^(zs\d{8}@estudiantes\.uv\.mx|[^\s@]+@uv\.mx)$/
-
-        if (!correoInstitucional.test(correoNormalizado)) {
-            setError('Ingresa un correo institucional de la UV.')
-            return
-        }
-
         try {
 
             const resultado = await iniciarSesion({

@@ -95,19 +95,23 @@ function DetalleReporte({
     }
 
     // Registramos la solicitud de reclamacion
-    function enviarReclamacion(datosReclamacion) {
+    async function enviarReclamacion(datosReclamacion) {
 
         setErrorReclamacion('')
 
-        const resultado = registrarReclamacion(datosReclamacion)
+        try {
+            const resultado = await registrarReclamacion(datosReclamacion)
 
-        if (!resultado.ok) {
+            if (!resultado.ok) {
 
-            setErrorReclamacion(resultado.mensaje)
-            return
+                setErrorReclamacion(resultado.mensaje)
+                return
+            }
+
+            setMostrarFormulario(false)
+        } catch (error) {
+            setErrorReclamacion(error.message || 'No se pudo enviar la reclamación.')
         }
-
-        setMostrarFormulario(false)
     }
 
     return (

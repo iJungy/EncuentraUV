@@ -1,52 +1,65 @@
-# EncuentraUV: servidor
+# EncuentraUV
 
-API REST para gestionar reportes de objetos perdidos o encontrados, reclamaciones, moderación y movimientos de custodia.
+Aplicación local de objetos perdidos y encontrados para la comunidad UV. El cliente React consulta la API Express. Cuentas, reportes, reclamaciones y movimientos de custodia se guardan en SQLite; los archivos de imagen se guardan en `server/data/uploads`.
 
 ## Requisitos
 
 - Node.js 20 o posterior
 - npm
 
-## Configuración local
+## Preparar el servidor
 
-Desde la raíz del proyecto, abre PowerShell y ejecuta:
+En una terminal de PowerShell, configura e inicia la API:
 
 ```powershell
 cd server
 npm install
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Edita `server/.env` antes de iniciar el servidor:
+Revisa `server/.env` y confirma estos valores para el desarrollo local:
 
-- `JWT_SECRET` debe tener al menos 32 bytes.
-- Configura los nombres, correos y contraseñas locales para la cuenta moderadora y la cuenta estudiante de demostración.
-- No publiques `server/.env` ni uses estas credenciales fuera del entorno local.
+- `PORT=3000`
+- `CLIENT_ORIGIN=http://localhost:5173`
+- `JWT_SECRET` con al menos 32 bytes.
+- Completa las variables `DEMO_MODERATOR_*` y `DEMO_STUDENT_*` con cuentas locales de prueba.
 
-Prepara las cuentas y el reporte de demostración:
+Prepara las cuentas de demostración y un reporte inicial:
 
 ```powershell
 npm run seed
-```
-
-Inicia la API:
-
-```powershell
 npm run dev
 ```
 
-La API estará en `http://localhost:3000`. Comprueba que inició correctamente en `http://localhost:3000/api/health`.
+La API queda en `http://localhost:3000`. Puedes comprobarla en `http://localhost:3000/api/health`.
+
+## Iniciar el cliente
+
+Abre una segunda terminal de PowerShell desde la carpeta del proyecto:
+
+```powershell
+cd client
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`. Vite reenvía las solicitudes `/api` al servidor en el puerto 3000. Si cambias ese puerto, actualiza `VITE_API_PROXY_TARGET` en `client/.env` usando `client/.env.example` como referencia.
+
+El registro desde la interfaz crea cuentas de estudiante. La cuenta moderadora se crea con las variables `DEMO_MODERATOR_*` al ejecutar `npm run seed`; consulta esos valores en tu `server/.env` para iniciar sesión.
 
 ## Comandos
 
-| Comando | Uso |
-| --- | --- |
-| `npm run dev` | Inicia el servidor con reinicio automático |
-| `npm start` | Inicia el servidor |
-| `npm run seed` | Prepara las cuentas y los datos de demostración |
-| `npm test` | Ejecuta las pruebas automatizadas |
+Los comandos de servidor se ejecutan desde `server`; los del cliente, desde `client`.
 
-Las pruebas usan una base de datos temporal y no modifican la base local del proyecto.
+| Carpeta | Comando | Uso |
+| --- | --- | --- |
+| `server` | `npm run dev` | Inicia la API con reinicio automático |
+| `server` | `npm start` | Inicia la API |
+| `server` | `npm run seed` | Prepara las cuentas y el reporte de demostración |
+| `server` | `npm test` | Ejecuta las pruebas automatizadas |
+| `client` | `npm run dev` | Inicia la interfaz de desarrollo |
+| `client` | `npm run build` | Genera la versión de producción |
+| `client` | `npm run lint` | Revisa el código del cliente |
 
 ## Autenticación y permisos
 

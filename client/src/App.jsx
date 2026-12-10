@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Encabezado from './components/Encabezado.jsx'
 import PiePagina from './components/PiePagina.jsx'
 import Inicio from './pages/Inicio.jsx'
@@ -6,52 +6,146 @@ import Reportes from './pages/Reportes.jsx'
 import PublicarReporte from './pages/PublicarReporte.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
-import reportes from './data/reportes.js'
-import reclamaciones from './data/reclamaciones.js'
 import MisReportes from './pages/MisReportes.jsx'
 import PanelModerador from './pages/PanelModerador.jsx'
-import movimientosCustodia from './data/movimientosCustodia.js'
+import {
+    apiRequest,
+    clearSession,
+    mapClaim,
+    mapCustodyEvent,
+    mapReport,
+    mapUser,
+    onSessionExpired,
+    readSession,
+    saveSession,
+} from './api.js'
 import './App.css'
 
-// Cuentas ficticias para pruebas locales
-const usuariosPrueba = [
-    {
-        id: 1,
-        display_name: 'Estudiante de prueba',
-        email: 'zs00000001@estudiantes.uv.mx',
-        password: 'Prueba123',
-        role: 'student'
-    },
-    {
-        id: 2,
-        display_name: 'Moderador de prueba',
-        email: 'moderador@uv.mx',
-        password: 'Prueba123',
-        role: 'moderator'
+async function fetchAllReports(token, role) {
+    const reports = []
+    let page = 1
+    let batch
+
+    do {
+        const query = new URLSearchParams({ page: String(page), limit: '50' })
+
+        if (role === 'moderator') {
+            query.set('includeArchived', 'true')
+        }
+
+        batch = await apiRequest(`/reports?${query}`, { token })
+        reports.push(...(batch.data ?? []).map(mapReport))
+        page += 1
+    } while ((batch.data ?? []).length === 50)
+
+    return reports
+}
+
+async function loadDashboard(token, user) {
+    const reportsPromise = fetchAllReports(token, user.role)
+
+    const claimsPromise = user.role === 'moderator'
+        ? Promise.all(['pending', 'approved', 'rejected'].map(async status => {
+            const result = await apiRequest(`/moderation/claims?status=${status}`, { token })
+            return result.data ?? []
+        })).then(groups => groups.flat())
+        : apiRequest('/claims/mine', { token }).then(result => result.data ?? [])
+
+    const eventsPromise = user.role === 'moderator'
+        ? apiRequest('/custody-events', { token }).then(result => result.data ?? [])
+        : Promise.resolve([])
+
+    const [rawReports, rawClaims, rawEvents] = await Promise.all([
+        reportsPromise,
+        claimsPromise,
+        eventsPromise,
+    ])
+
+    const claims = rawClaims.map(mapClaim)
+    const events = rawEvents.map(mapCustodyEvent)
+    const users = new Map()
+
+    if (user) users.set(user.id, user)
+
+    for (const claim of claims) {
+        users.set(claim.claimant_id, claim.claimant)
     }
-]
+
+    for (const event of events) {
+        users.set(event.moderator_id, {
+            id: event.moderator_id,
+            display_name: event.moderator_name,
+        })
+    }
+
+    return {
+        reports: rawReports,
+        claims,
+        events,
+        users: [...users.values()],
+    }
+}
 
 function App() {
-
+    const [session, setSession] = useState(() => readSession())
     const [vista, setVista] = useState('inicio')
-    const [listaReportes, setListaReportes] = useState(reportes)
-    const [listaUsuarios, setListaUsuarios] = useState(usuariosPrueba)
-    const [listaReclamaciones, setListaReclamaciones] =
-        useState(reclamaciones)
-
-    const [usuario, setUsuario] = useState(null)
     const [vistaPendiente, setVistaPendiente] = useState(null)
-    const [listaMovimientosCustodia, setListaMovimientosCustodia] =
-    useState(movimientosCustodia)
+    const [listaReportes, setListaReportes] = useState([])
+    const [listaUsuarios, setListaUsuarios] = useState([])
+    const [listaReclamaciones, setListaReclamaciones] = useState([])
+    const [listaMovimientosCustodia, setListaMovimientosCustodia] = useState([])
+    const [cargandoDatos, setCargandoDatos] = useState(() => Boolean(readSession()))
+    const [appError, setAppError] = useState('')
+    const [recarga, setRecarga] = useState(0)
 
-    // Controlamos el acceso a las diferentes paginas
+    const usuario = session?.user ?? null
+
+    useEffect(() => onSessionExpired(() => {
+        setSession(null)
+        setVista('login')
+        setVistaPendiente(null)
+        setListaReportes([])
+        setListaUsuarios([])
+        setListaReclamaciones([])
+        setListaMovimientosCustodia([])
+        setCargandoDatos(false)
+        setAppError('Tu sesión expiró. Inicia sesión nuevamente.')
+    }), [])
+
+    useEffect(() => {
+        if (!session?.token || !session.user) {
+            return undefined
+        }
+
+        let vigente = true
+
+        loadDashboard(session.token, session.user)
+            .then(snapshot => {
+                if (!vigente) return
+                setListaReportes(snapshot.reports)
+                setListaUsuarios(snapshot.users)
+                setListaReclamaciones(snapshot.claims)
+                setListaMovimientosCustodia(snapshot.events)
+                setAppError('')
+            })
+            .catch(error => {
+                if (vigente) setAppError(error.message)
+            })
+            .finally(() => {
+                if (vigente) setCargandoDatos(false)
+            })
+
+        return () => {
+            vigente = false
+        }
+    }, [session, recarga])
+
     function cambiarVista(nuevaVista) {
-
         const vistasProtegidas = [
             'reportes',
             'misReportes',
             'publicar',
-            'moderador'
+            'moderador',
         ]
 
         if (!usuario && vistasProtegidas.includes(nuevaVista)) {
@@ -60,19 +154,12 @@ function App() {
             return
         }
 
-        // Solo los moderadores pueden acceder a su panel
-        if (
-            nuevaVista === 'moderador' &&
-            usuario?.role !== 'moderator'
-        ) {
+        if (nuevaVista === 'moderador' && usuario?.role !== 'moderator') {
             setVista('inicio')
             return
         }
 
-        if (
-            usuario &&
-            (nuevaVista === 'login' || nuevaVista === 'registro')
-        ) {
+        if (usuario && (nuevaVista === 'login' || nuevaVista === 'registro')) {
             setVista('inicio')
             return
         }
@@ -80,590 +167,197 @@ function App() {
         setVista(nuevaVista)
     }
 
-    // Simulamos el inicio de sesion
-    function iniciarSesion(datos) {
-
-        const usuarioEncontrado = listaUsuarios.find(
-            cuenta =>
-                cuenta.email === datos.email &&
-                cuenta.password === datos.password
-        )
-
-        if (!usuarioEncontrado) {
-            return {
-                ok: false,
-                mensaje: 'El correo o la contraseña son incorrectos.'
-            }
+    function guardarSesion(payload) {
+        const nuevaSesion = {
+            token: payload.token,
+            user: mapUser(payload.user),
         }
 
-        const usuarioActivo = {
-            id: usuarioEncontrado.id,
-            display_name: usuarioEncontrado.display_name,
-            email: usuarioEncontrado.email,
-            role: usuarioEncontrado.role
-        }
-
-        setUsuario(usuarioActivo)
+        saveSession(nuevaSesion)
+        setSession(nuevaSesion)
+        setCargandoDatos(true)
+        setAppError('')
 
         let destino = vistaPendiente || 'inicio'
 
-        if (
-            destino === 'moderador' &&
-            usuarioActivo.role !== 'moderator'
-        ) {
+        if (destino === 'moderador' && nuevaSesion.user.role !== 'moderator') {
             destino = 'inicio'
         }
 
         setVista(destino)
         setVistaPendiente(null)
-
-        return { ok: true }
     }
 
-    // Simulamos el registro de un nuevo estudiante
-    function registrarUsuario(datos) {
+    async function iniciarSesion(datos) {
+        try {
+            const result = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: datos,
+            })
 
-        const correo = datos.email.trim().toLowerCase()
-
-        const correoInstitucional =
-            /^zs\d{8}@estudiantes\.uv\.mx$/
-
-        if (!correoInstitucional.test(correo)) {
-            return {
-                ok: false,
-                mensaje: 'Ingresa un correo institucional de estudiante.'
-            }
+            guardarSesion(result.data)
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
         }
-
-        const correoExistente = listaUsuarios.some(
-            cuenta => cuenta.email === correo
-        )
-
-        if (correoExistente) {
-            return {
-                ok: false,
-                mensaje: 'Este correo ya está registrado.'
-            }
-        }
-
-        const nuevoUsuario = {
-            id: Date.now(),
-            display_name: datos.display_name.trim(),
-            email: correo,
-            password: datos.password,
-            role: 'student'
-        }
-
-        setListaUsuarios(actuales => [
-            ...actuales,
-            nuevoUsuario
-        ])
-
-        setVista('login')
-
-        return { ok: true }
     }
 
-    // Cerramos la sesion del usuario
+    async function registrarUsuario(datos) {
+        try {
+            const result = await apiRequest('/auth/register', {
+                method: 'POST',
+                body: {
+                    displayName: datos.display_name,
+                    email: datos.email,
+                    password: datos.password,
+                },
+            })
+
+            guardarSesion(result.data)
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
+        }
+    }
+
     function cerrarSesion() {
-
-        setUsuario(null)
+        clearSession()
+        setSession(null)
         setVistaPendiente(null)
+        setListaReportes([])
+        setListaUsuarios([])
+        setListaReclamaciones([])
+        setListaMovimientosCustodia([])
+        setCargandoDatos(false)
+        setAppError('')
         setVista('inicio')
     }
 
-    // Regresamos a la pagina de inicio
+    function reintentarCarga() {
+        setAppError('')
+        setCargandoDatos(true)
+        setRecarga(value => value + 1)
+    }
+
     function regresarInicio() {
-
         setVistaPendiente(null)
         setVista('inicio')
     }
 
-    // Registramos un nuevo reporte
-    function publicarReporte(datosReporte) {
-
-        if (!usuario) {
+    async function publicarReporte(datosReporte) {
+        if (!session?.token) {
             cambiarVista('publicar')
-            return
+            return { ok: false, mensaje: 'Inicia sesión para publicar un reporte.' }
         }
 
-        const nuevoReporte = {
-            ...datosReporte,
-            id: Date.now(),
-            created_by: usuario.id,
-            created_at: new Date().toISOString()
+        try {
+            const result = await apiRequest('/reports', {
+                method: 'POST',
+                token: session.token,
+                body: {
+                    kind: datosReporte.kind,
+                    category: datosReporte.category,
+                    description: datosReporte.description,
+                    dateApprox: datosReporte.date_approx,
+                    locationGeneral: datosReporte.location_general,
+                    images: (datosReporte.images ?? []).map(image => image.image_path),
+                },
+            })
+
+            setListaReportes(current => [mapReport(result.data), ...current])
+            setVista('reportes')
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
         }
-
-        setListaReportes(actuales => [
-            nuevoReporte,
-            ...actuales
-        ])
-
-        setVista('reportes')
     }
 
-    // Registramos una nueva reclamacion
-    function registrarReclamacion(datosReclamacion) {
+    async function registrarReclamacion(datosReclamacion) {
+        try {
+            const result = await apiRequest(
+                `/reports/${datosReclamacion.report_id}/claims`,
+                {
+                    method: 'POST',
+                    token: session?.token,
+                    body: { privateEvidence: datosReclamacion.private_evidence },
+                },
+            )
 
-        // Verificamos que exista una sesion activa
-        if (!usuario) {
-            return {
-                ok: false,
-                mensaje: 'Debes iniciar sesión.'
-            }
+            setListaReclamaciones(current => [mapClaim(result.data), ...current])
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
         }
-
-        // Solo los estudiantes pueden reclamar objetos
-        if (usuario.role !== 'student') {
-            return {
-                ok: false,
-                mensaje: 'No tienes permiso para realizar reclamaciones.'
-            }
-        }
-
-        // Buscamos el reporte correspondiente
-        const reporte = listaReportes.find(
-            elemento => elemento.id === datosReclamacion.report_id
-        )
-
-        if (!reporte) {
-            return {
-                ok: false,
-                mensaje: 'No encontramos este reporte.'
-            }
-        }
-
-        // Verificamos que el objeto siga disponible
-        if (
-            reporte.kind !== 'found' ||
-            reporte.case_status !== 'open' ||
-            reporte.custody_status === 'owner' ||
-            reporte.archived_at !== null
-        ) {
-            return {
-                ok: false,
-                mensaje: 'Este objeto ya no está disponible para reclamación.'
-            }
-        }
-
-        // Evitamos que el usuario reclame sus propios reportes
-        if (reporte.created_by === usuario.id) {
-            return {
-                ok: false,
-                mensaje: 'No puedes reclamar un objeto que tú publicaste.'
-            }
-        }
-
-        // Buscamos solicitudes pendientes del mismo usuario
-        const reclamacionExistente = listaReclamaciones.some(
-            reclamacion =>
-                reclamacion.report_id === reporte.id &&
-                reclamacion.claimant_id === usuario.id &&
-                reclamacion.status === 'pending'
-        )
-
-        if (reclamacionExistente) {
-            return {
-                ok: false,
-                mensaje: 'Ya tienes una solicitud pendiente para este objeto.'
-            }
-        }
-
-        // Verificamos si ya existe una reclamacion aprobada
-        const reclamacionAprobada = listaReclamaciones.some(
-            reclamacion =>
-                reclamacion.report_id === reporte.id &&
-                reclamacion.status === 'approved'
-        )
-
-        if (reclamacionAprobada) {
-            return {
-                ok: false,
-                mensaje: 'Este objeto ya tiene una reclamación aprobada.'
-            }
-        }
-
-        // Validamos la evidencia
-        const evidencia =
-            typeof datosReclamacion.private_evidence === 'string'
-                ? datosReclamacion.private_evidence.trim()
-                : ''
-
-        if (evidencia.length < 20 || evidencia.length > 1000) {
-            return {
-                ok: false,
-                mensaje: 'La evidencia debe tener entre 20 y 1000 caracteres.'
-            }
-        }
-
-        // Creamos la nueva reclamacion
-        const nuevaReclamacion = {
-            id: Date.now(),
-            report_id: reporte.id,
-            claimant_id: usuario.id,
-            private_evidence: evidencia,
-            status: 'pending',
-            reviewer_id: null,
-            decision_note: null,
-            created_at: new Date().toISOString(),
-            decided_at: null
-        }
-
-        setListaReclamaciones(actuales => [
-            nuevaReclamacion,
-            ...actuales
-        ])
-
-        return { ok: true }
     }
 
-    // Revisamos una reclamacion como moderador
-    function revisarReclamacion(id, estado, observaciones) {
+    async function revisarReclamacion(id, estado, observaciones) {
+        try {
+            const result = await apiRequest(`/claims/${id}/decision`, {
+                method: 'PATCH',
+                token: session?.token,
+                body: { decision: estado, decisionNote: observaciones },
+            })
 
-        if (usuario?.role !== 'moderator') {
-            return { ok: false, mensaje: 'No tienes permiso para revisar solicitudes.' }
+            const claimActualizada = mapClaim(result.data)
+            setListaReclamaciones(current => current.map(claim => (
+                claim.id === id ? claimActualizada : claim
+            )))
+            setRecarga(value => value + 1)
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
         }
-
-        if (estado !== 'approved' && estado !== 'rejected') {
-            return { ok: false, mensaje: 'La decisión no es válida.' }
-        }
-
-        const reclamacion = listaReclamaciones.find(
-            elemento => elemento.id === id
-        )
-
-        if (!reclamacion) {
-            return { ok: false, mensaje: 'No encontramos esta reclamación.' }
-        }
-
-        if (reclamacion.status !== 'pending') {
-            return { ok: false, mensaje: 'Esta solicitud ya fue revisada.' }
-        }
-
-        const reporte = listaReportes.find(
-            elemento => elemento.id === reclamacion.report_id
-        )
-
-        if (!reporte) {
-            return { ok: false, mensaje: 'No encontramos el reporte relacionado.' }
-        }
-
-        const nota = typeof observaciones === 'string'
-            ? observaciones.trim()
-            : ''
-
-        if (!nota) {
-            return { ok: false, mensaje: 'Escribe el motivo de tu decisión.' }
-        }
-
-        if (nota.length > 1000) {
-            return { ok: false, mensaje: 'Las observaciones son demasiado largas.' }
-        }
-
-        // Verificamos que el objeto siga disponible antes de aprobar
-        if (estado === 'approved') {
-            if (
-                reporte.kind !== 'found' ||
-                reporte.case_status !== 'open' ||
-                reporte.archived_at !== null ||
-                reporte.custody_status === 'owner'
-            ) {
-                return { ok: false, mensaje: 'Este objeto ya no está disponible.' }
-            }
-
-            const existeAprobada = listaReclamaciones.some(
-                elemento =>
-                    elemento.report_id === reclamacion.report_id &&
-                    elemento.status === 'approved'
-            )
-
-            if (existeAprobada) {
-                return { ok: false, mensaje: 'Este objeto ya tiene una solicitud aprobada.' }
-            }
-        }
-
-        // Guardamos la decision sin cerrar el reporte
-        setListaReclamaciones(actuales =>
-            actuales.map(elemento =>
-                elemento.id === id
-                    ? {
-                        ...elemento,
-                        status: estado,
-                        reviewer_id: usuario.id,
-                        decision_note: nota,
-                        decided_at: new Date().toISOString()
-                    }
-                    : elemento
-            )
-        )
-
-        return { ok: true }
     }
 
-    // Archivamos o restauramos un reporte
-    function cambiarArchivoReporte(id, archivar) {
+    async function cambiarArchivoReporte(id, archivar) {
+        try {
+            const result = await apiRequest(`/reports/${id}/archive`, {
+                method: 'PATCH',
+                token: session?.token,
+                body: { archived: archivar },
+            })
 
-        // Verificamos los permisos del usuario
-        if (usuario?.role !== 'moderator') {
-            return {
-                ok: false,
-                mensaje: 'No tienes permiso para realizar esta acción.'
-            }
+            const reporteActualizado = mapReport(result.data)
+            setListaReportes(current => current.map(report => (
+                report.id === id ? reporteActualizado : report
+            )))
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
         }
-
-        // Validamos la accion
-        if (typeof archivar !== 'boolean') {
-            return {
-                ok: false,
-                mensaje: 'La acción no es válida.'
-            }
-        }
-
-        // Buscamos el reporte
-        const reporte = listaReportes.find(
-            elemento => elemento.id === id
-        )
-
-        if (!reporte) {
-            return {
-                ok: false,
-                mensaje: 'No encontramos el reporte.'
-            }
-        }
-
-        // Verificamos que el reporte no este archivado
-        if (archivar && reporte.archived_at !== null) {
-            return {
-                ok: false,
-                mensaje: 'Este reporte ya está archivado.'
-            }
-        }
-
-        // Verificamos que el reporte pueda restaurarse
-        if (!archivar && reporte.archived_at === null) {
-            return {
-                ok: false,
-                mensaje: 'Este reporte no está archivado.'
-            }
-        }
-
-        // Evitamos archivar reportes con solicitudes pendientes
-        if (archivar) {
-
-            const tienePendientes = listaReclamaciones.some(
-                reclamacion =>
-                    reclamacion.report_id === id &&
-                    reclamacion.status === 'pending'
-            )
-
-            if (tienePendientes) {
-                return {
-                    ok: false,
-                    mensaje: 'El reporte tiene reclamaciones pendientes.'
-                }
-            }
-
-            // Verificamos si existe una entrega pendiente
-            const tieneEntregaPendiente = listaReclamaciones.some(
-                reclamacion =>
-                    reclamacion.report_id === id &&
-                    reclamacion.status === 'approved' &&
-                    reporte.custody_status !== 'owner'
-            )
-
-            if (tieneEntregaPendiente) {
-                return {
-                    ok: false,
-                    mensaje: 'La entrega del objeto todavía está pendiente.'
-                }
-            }
-        }
-
-        // Actualizamos el estado de archivo del reporte
-        setListaReportes(actuales =>
-            actuales.map(elemento =>
-                elemento.id === id
-                    ? {
-                        ...elemento,
-                        archived_at: archivar
-                            ? new Date().toISOString()
-                            : null
-                    }
-                    : elemento
-            )
-        )
-
-        return { ok: true }
     }
-            // Registramos los movimientos de custodia
-    function registrarMovimientoCustodia(id, accion, observaciones) {
 
-        // Verificamos los permisos del usuario
-        if (usuario?.role !== 'moderator') {
-            return {
-                ok: false,
-                mensaje: 'No tienes permiso para realizar esta acción.'
-            }
+    async function registrarMovimientoCustodia(id, accion, observaciones) {
+        const reclamacionAprobada = listaReclamaciones.find(claim => (
+            claim.report_id === id && claim.status === 'approved'
+        ))
+
+        if (accion === 'delivery_to_owner' && !reclamacionAprobada) {
+            return { ok: false, mensaje: 'El objeto no tiene una reclamación aprobada.' }
         }
 
-        // Validamos el tipo de movimiento
-        if (
-            accion !== 'transfer_to_secretariat' &&
-            accion !== 'delivery_to_owner'
-        ) {
-            return {
-                ok: false,
-                mensaje: 'El movimiento no es válido.'
-            }
+        try {
+            await apiRequest(`/reports/${id}/custody-events`, {
+                method: 'POST',
+                token: session?.token,
+                body: {
+                    type: accion,
+                    note: observaciones,
+                    ...(accion === 'delivery_to_owner'
+                        ? { claimId: reclamacionAprobada.id }
+                        : {}),
+                },
+            })
+
+            setRecarga(value => value + 1)
+            return { ok: true }
+        } catch (error) {
+            return { ok: false, mensaje: error.message }
         }
-
-        // Buscamos el reporte
-        const reporte = listaReportes.find(
-            elemento => elemento.id === id
-        )
-
-        if (!reporte) {
-            return {
-                ok: false,
-                mensaje: 'No encontramos el reporte.'
-            }
-        }
-
-        // Validamos que el objeto pueda cambiar de custodia
-        if (
-            reporte.kind !== 'found' ||
-            reporte.case_status !== 'open' ||
-            reporte.archived_at !== null
-        ) {
-            return {
-                ok: false,
-                mensaje: 'Este reporte no permite movimientos de custodia.'
-            }
-        }
-
-        // Validamos las observaciones
-        const nota = typeof observaciones === 'string'
-            ? observaciones.trim()
-            : ''
-
-        if (!nota) {
-            return {
-                ok: false,
-                mensaje: 'Escribe las observaciones del movimiento.'
-            }
-        }
-
-        if (nota.length > 1000) {
-            return {
-                ok: false,
-                mensaje: 'Las observaciones son demasiado largas.'
-            }
-        }
-
-        let nuevaCustodia
-        let nuevoEstado = reporte.case_status
-        let reclamacionAprobada = null
-
-        // Trasladamos el objeto a Secretaria
-        if (accion === 'transfer_to_secretariat') {
-
-            if (reporte.custody_status !== 'finder') {
-                return {
-                    ok: false,
-                    mensaje: 'El objeto no puede trasladarse a Secretaría.'
-                }
-            }
-
-            nuevaCustodia = 'secretariat'
-        }
-
-        // Entregamos el objeto a su propietario
-        if (accion === 'delivery_to_owner') {
-
-            if (reporte.custody_status !== 'secretariat') {
-                return {
-                    ok: false,
-                    mensaje: 'El objeto debe estar en Secretaría.'
-                }
-            }
-
-            // Buscamos una reclamacion aprobada
-            reclamacionAprobada = listaReclamaciones.find(
-                reclamacion =>
-                    reclamacion.report_id === id &&
-                    reclamacion.status === 'approved'
-            )
-
-            if (!reclamacionAprobada) {
-                return {
-                    ok: false,
-                    mensaje: 'El objeto no tiene una reclamación aprobada.'
-                }
-            }
-
-            nuevaCustodia = 'owner'
-            nuevoEstado = 'closed'
-        }
-
-        const fechaMovimiento = new Date().toISOString()
-
-        // Creamos el registro del movimiento
-        const nuevoMovimiento = {
-            id: crypto.randomUUID(),
-            report_id: reporte.id,
-            event_type: accion,
-            from_status: reporte.custody_status,
-            to_status: nuevaCustodia,
-            moderator_id: usuario.id,
-            claim_id: reclamacionAprobada?.id ?? null,
-            note: nota,
-            created_at: fechaMovimiento
-        }
-
-        // Actualizamos la custodia y el estado del reporte
-        setListaReportes(actuales =>
-            actuales.map(elemento =>
-                elemento.id === id
-                    ? {
-                        ...elemento,
-                        custody_status: nuevaCustodia,
-                        case_status: nuevoEstado
-                    }
-                    : elemento
-            )
-        )
-
-        // Guardamos el movimiento en el historial
-        setListaMovimientosCustodia(actuales => [
-            nuevoMovimiento,
-            ...actuales
-        ])
-
-        // Rechazamos las solicitudes pendientes al cerrar el caso
-        if (accion === 'delivery_to_owner') {
-
-            setListaReclamaciones(actuales =>
-                actuales.map(reclamacion =>
-                    reclamacion.report_id === id &&
-                    reclamacion.status === 'pending'
-                        ? {
-                            ...reclamacion,
-                            status: 'rejected',
-                            reviewer_id: usuario.id,
-                            decision_note: 'El objeto ya fue entregado a su propietario.',
-                            decided_at: fechaMovimiento
-                        }
-                        : reclamacion
-                )
-            )
-        }
-
-        return { ok: true }
     }
-        
+
     return (
         <div className="app">
-
             <Encabezado
                 vista={vista}
                 cambiarVista={cambiarVista}
@@ -672,12 +366,26 @@ function App() {
             />
 
             <div className="contenido">
-
-                {vista === 'inicio' && (
-                    <Inicio
-                        cambiarVista={cambiarVista}
-                    />
+                {appError && (
+                    <div className="aviso-reporte" role="alert">
+                        <p>{appError}</p>
+                        {session && (
+                            <button
+                                type="button"
+                                className="boton-nueva-publicacion"
+                                onClick={reintentarCarga}
+                            >
+                                Reintentar conexión
+                            </button>
+                        )}
+                    </div>
                 )}
+
+                {cargandoDatos && (
+                    <p role="status">Cargando información guardada…</p>
+                )}
+
+                {vista === 'inicio' && <Inicio cambiarVista={cambiarVista} />}
 
                 {vista === 'login' && !usuario && (
                     <Login
@@ -699,10 +407,9 @@ function App() {
                     <Reportes
                         reportes={listaReportes}
                         usuario={usuario}
-                        reclamaciones={listaReclamaciones.filter(
-                            reclamacion =>
-                                reclamacion.claimant_id === usuario.id
-                        ).map(({ private_evidence, ...datos }) => datos)}
+                        reclamaciones={listaReclamaciones.filter(claim => (
+                            claim.claimant_id === usuario.id
+                        ))}
                         registrarReclamacion={registrarReclamacion}
                     />
                 )}
@@ -710,10 +417,9 @@ function App() {
                 {vista === 'misReportes' && usuario && (
                     <MisReportes
                         reportes={listaReportes}
-                        reclamaciones={listaReclamaciones.filter(
-                            reclamacion =>
-                                reclamacion.claimant_id === usuario.id
-                        )}
+                        reclamaciones={listaReclamaciones.filter(claim => (
+                            claim.claimant_id === usuario.id
+                        ))}
                         usuario={usuario}
                         cambiarVista={cambiarVista}
                     />
@@ -738,11 +444,9 @@ function App() {
                         registrarMovimientoCustodia={registrarMovimientoCustodia}
                     />
                 )}
-
             </div>
 
             <PiePagina />
-
         </div>
     )
 }

@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import { fileURLToPath } from 'node:url'
 import authRoutes from './routes/auth_routes.js'
 import { getJwtSecret } from './middleware/auth.js'
 import reportsRoutes from './routes/reports.js'
@@ -11,6 +12,7 @@ getJwtSecret()
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
+const uploadsDirectory = fileURLToPath(new URL('../data/uploads/', import.meta.url))
 const clientOrigin =
   process.env.CLIENT_ORIGIN ?? 'http://localhost:5173'
 
@@ -20,7 +22,8 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 
-app.use(express.json({ limit: '20kb' }))
+app.use(express.json({ limit: '21mb' }))
+app.use('/api/uploads', express.static(uploadsDirectory, { index: false }))
 
 app.get('/api/health', (_req, res) => {
   res.json({

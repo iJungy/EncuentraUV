@@ -29,6 +29,7 @@ const claimSelect = `
     c.created_at,
     c.decided_at,
     u.display_name AS claimant_name,
+    u.email AS claimant_email,
     r.kind AS report_kind,
     r.category AS report_category,
     r.description AS report_description,
@@ -51,6 +52,7 @@ function claimForClient(row) {
     claimant: {
       id: row.claimant_id,
       displayName: row.claimant_name,
+      email: row.claimant_email,
     },
     report: {
       id: row.report_id,

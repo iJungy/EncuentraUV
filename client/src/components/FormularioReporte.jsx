@@ -7,9 +7,9 @@ function FormularioReporte({ publicar, cancelar }) {
     const [descripcion, setDescripcion] = useState('')
     const [fecha, setFecha] = useState('')
     const [ubicacion, setUbicacion] = useState('')
-    const [custodia, setCustodia] = useState('finder')
     const [imagenes, setImagenes] = useState([])
     const [error, setError] = useState('')
+    const [procesando, setProcesando] = useState(false)
 
     const categorias = [
         'Accesorios',
@@ -100,7 +100,7 @@ function FormularioReporte({ publicar, cancelar }) {
     }
 
     // Validamos los datos antes de publicar
-    function enviarReporte(e) {
+    async function enviarReporte(e) {
 
         e.preventDefault()
         setError('')
@@ -127,14 +127,24 @@ function FormularioReporte({ publicar, cancelar }) {
             date_approx: fecha || null,
             location_general: ubicacion.trim(),
             case_status: 'open',
-            custody_status: tipo === 'found'
-                ? custodia
-                : null,
+            custody_status: tipo === 'found' ? 'finder' : null,
             archived_at: null,
             images: imagenes
         }
 
-        publicar(nuevoReporte)
+        setProcesando(true)
+
+        try {
+            const resultado = await publicar(nuevoReporte)
+
+            if (!resultado?.ok) {
+                setError(resultado?.mensaje || 'No se pudo publicar el reporte.')
+            }
+        } catch (error) {
+            setError(error.message || 'No se pudo publicar el reporte.')
+        } finally {
+            setProcesando(false)
+        }
     }
 
     return (
@@ -213,6 +223,7 @@ function FormularioReporte({ publicar, cancelar }) {
                     onChange={e => setDescripcion(e.target.value)}
                     placeholder="Describe el objeto y sus características generales..."
                     rows="4"
+                    maxLength={500}
                     required
                 />
 
@@ -246,34 +257,17 @@ function FormularioReporte({ publicar, cancelar }) {
                     value={ubicacion}
                     onChange={e => setUbicacion(e.target.value)}
                     placeholder="Ej. Biblioteca de la FIEE"
+                    maxLength={100}
                     required
                 />
 
             </div>
 
             {tipo === 'found' && (
-                <div className="campo-formulario">
-
-                    <label htmlFor="custodia">
-                        Custodia del objeto *
-                    </label>
-
-                    <select
-                        id="custodia"
-                        value={custodia}
-                        onChange={e => setCustodia(e.target.value)}
-                    >
-                        <option value="finder">
-                            Con la persona que lo encontró
-                        </option>
-
-                        <option value="secretariat">
-                            En Secretaría
-                        </option>
-
-                    </select>
-
-                </div>
+                <p className="aviso-reporte">
+                    Al publicar, el objeto queda registrado con quien lo encontró.
+                    Un moderador puede registrar su traslado a Secretaría.
+                </p>
             )}
 
             <div className="campo-formulario">
@@ -354,14 +348,16 @@ function FormularioReporte({ publicar, cancelar }) {
                 <button
                     type="submit"
                     className="boton-publicar-reporte"
+                    disabled={procesando}
                 >
-                    Publicar reporte
+                    {procesando ? 'Guardando…' : 'Publicar reporte'}
                 </button>
 
                 <button
                     type="button"
                     className="boton-cancelar-reporte"
                     onClick={cancelar}
+                    disabled={procesando}
                 >
                     Cancelar
                 </button>
