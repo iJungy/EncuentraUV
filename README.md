@@ -145,7 +145,5 @@ La aplicación conserva los movimientos como historial inmutable. El archivado e
 
 - No hay inicio de sesión institucional ni verificación automática de que una persona pertenezca a la UV.
 - El rol moderador se configura para demostración; no existe un flujo real de solicitud y aprobación dentro de la aplicación.
-- La encuesta requiere confirmar si sus gráficas tituladas como hipotéticas son datos reales o ejemplos, completar el método/fecha de recopilación y documentar cualquier validación institucional pendiente.
-- Falta confirmar la aportación final de Jonathan García López para que las responsabilidades del README reflejen el reparto vigente.
 - Las imágenes y la base SQLite se guardan localmente; el prototipo no las respalda en un servicio remoto.
-- Se utilizó IA como apoyo para integrar el cliente con la API y preparar documentación y bocetos. El equipo debe revisar los cambios y poder explicar las funcionalidades que presente.
+- Se utilizó IA como apoyo para integrar el cliente con la API y preparar documentación y bocetos.
